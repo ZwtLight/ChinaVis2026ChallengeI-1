@@ -55,7 +55,7 @@ function computeStats(plays: { action_curve: number[]; sing_curve: number[] }[])
 
 export function ModuleD() {
   
-  const { selectedPlayId, selectedRelationCategory, selectedHeatmapY } = useGlobalState();
+  const { playLabel, selectedPlayId, selectedRelationCategory, selectedHeatmapY } = useGlobalState();
   const { data: developData, loading: developLoading, error: developError } = useAllPlayClusterDevelop();
   const { data: relationData, loading: relationLoading, error: relationError } = useRoleRelationAnalysis();
 
@@ -130,7 +130,7 @@ export function ModuleD() {
     const series: echarts.SeriesOption[] = [];
 
     if (selectedPlayId && developMap.has(selectedPlayId)) {
-      const playName = developMap.get(selectedPlayId)?.play_name ?? '当前剧本';
+      const playName = playLabel(selectedPlayId, developMap.get(selectedPlayId)?.play_name ?? '当前剧本');
       series.push({
         name: `${playName}·行动指数`,
         type: 'line',
@@ -322,7 +322,7 @@ export function ModuleD() {
       },
       series,
     };
-  }, [currentAction, currentSing, setAction, setSing, setActionStd, setSingStd, selectedPlayId, developMap]);
+  }, [currentAction, currentSing, setAction, setSing, setActionStd, setSingStd, selectedPlayId, developMap, playLabel]);
 
   const loading = developLoading || relationLoading;
   const error = developError || relationError;

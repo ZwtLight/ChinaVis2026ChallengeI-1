@@ -1,7 +1,8 @@
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 from flask_cors import CORS
 import json
 import os
+from functools import lru_cache
 
 app = Flask(__name__)
 CORS(app)
@@ -20,6 +21,7 @@ def index():
         "version": "1.0.0",
         "endpoints": {
             "文档": "/docs",
+            "角色关系与剧目谱系": "GET /api/module2_network",
             "剧本列表": "GET /api/plays",
             "桑基图数据": "GET /api/sankey_data",
             "角色网络图": "GET /api/character_network",
@@ -240,6 +242,32 @@ def get_role_relation_analysis():
 def get_module3_theme_analysis():
     data = read_json(os.path.join('Module3', 'theme_analysis.json'))
     return jsonify(data)
+
+
+@lru_cache(maxsize=1)
+def network_json(path, modified_ns, size):
+    # build_network.py writes one assignment around an unmodified JSON object.
+    # Validate the payload without executing JS or re-serializing its numbers.
+    with open(path, 'rb') as source:
+        raw = source.read().strip()
+    prefix = b'window.OPERA_NETWORK_DATA = '
+    if not raw.startswith(prefix) or not raw.endswith(b';'):
+        raise ValueError('Unexpected Module2 data wrapper')
+    payload = raw[len(prefix):-1]
+    if not json.loads(payload).get('plays'):
+        raise ValueError('Empty Module2 dataset')
+    return payload
+
+
+@app.route('/api/module2_network')
+def get_module2_network():
+    path = os.path.join(DATA_DIR, 'Module2', 'data.js')
+    stat = os.stat(path)
+    response = Response(network_json(path, stat.st_mtime_ns, stat.st_size),
+                        mimetype='application/json')
+    response.add_etag()
+    response.cache_control.no_cache = True
+    return response.make_conditional(request)
 
 
 @app.route('/api/module1_data')

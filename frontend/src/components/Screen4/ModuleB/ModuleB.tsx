@@ -7,7 +7,7 @@ import { ChartWrapper } from '../../Common';
 export const CLUSTER_NAMES = ['武戏高潮型', '文武兼备型', '唱功主打型', '稳扎稳打型', '平淡叙事型', '中规中矩型', '静默深沉型', '文戏巅峰型'];
 export const CLUSTER_COLORS = ['#6B4226', '#C0783A', '#C4503E', '#B8963A', '#7A8B3A', '#806020', '#3A4A5A', '#A0708A'];
 export function ModuleB() {
-  const { selectedPlayId, setSelectedPlayId, comparePlayId, setComparePlayId } = useGlobalState();
+  const { playLabel, selectedPlayId, setSelectedPlayId, comparePlayId, setComparePlayId } = useGlobalState();
   const { data: placeData, loading, error } = usePlayClusterPlace();
   const [hoveredCluster, setHoveredCluster] = useState<number | null>(null);
 
@@ -38,7 +38,7 @@ export function ModuleB() {
       clusterData[play.final_cluster].push({
         value: [play.scatter_x, play.scatter_y],
         id: play.play_id,
-        name: play.play_name
+        name: playLabel(play.play_id, play.play_name)
       });
     });
 
@@ -135,10 +135,10 @@ export function ModuleB() {
         textStyle: { color: '#3D2914', fontFamily: 'KaiTi, STKaiti, serif', fontSize: 13 },
         formatter: (params: any) => {
           if (params.seriesName === '当前剧本' && currentPlay) {
-            return `<strong>${currentPlay.play_name}</strong><br/>当前选中<br/>聚类: ${CLUSTER_NAMES[currentPlay.final_cluster]}`;
+            return `<strong>${playLabel(currentPlay.play_id, currentPlay.play_name)}</strong><br/>当前选中<br/>聚类: ${CLUSTER_NAMES[currentPlay.final_cluster]}`;
           }
           if (params.seriesName === '对比剧本' && comparePlay) {
-            return `<strong>${comparePlay.play_name}</strong><br/>对比选中<br/>聚类: ${CLUSTER_NAMES[comparePlay.final_cluster]}`;
+            return `<strong>${playLabel(comparePlay.play_id, comparePlay.play_name)}</strong><br/>对比选中<br/>聚类: ${CLUSTER_NAMES[comparePlay.final_cluster]}`;
           }
           const data = params.data;
           return `<strong>${data.name}</strong><br/>聚类: ${params.seriesName}`;
@@ -179,7 +179,7 @@ export function ModuleB() {
       ],
       series
     };
-  }, [placeData, currentPlay, comparePlay, hoveredCluster]);
+  }, [placeData, currentPlay, comparePlay, hoveredCluster, playLabel]);
 
   const handleChartClick = (params: any) => {
     const clickedId = params.data?.id;
@@ -275,12 +275,12 @@ export function ModuleB() {
               <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
                 {currentPlay && (
                   <span>
-                    <strong style={{ color: CLUSTER_COLORS[currentPlay.final_cluster] }}>● 当前剧本</strong> {currentPlay.play_name}（{CLUSTER_NAMES[currentClusterId!]}）
+                    <strong style={{ color: CLUSTER_COLORS[currentPlay.final_cluster] }}>● 当前剧本</strong> {playLabel(currentPlay.play_id, currentPlay.play_name)}（{CLUSTER_NAMES[currentClusterId!]}）
                   </span>
                 )}
                 {comparePlay && (
                   <span>
-                    <strong style={{ color: CLUSTER_COLORS[comparePlay.final_cluster] }}>● 对比剧本</strong> {comparePlay.play_name}（{CLUSTER_NAMES[compareClusterId!]}）
+                    <strong style={{ color: CLUSTER_COLORS[comparePlay.final_cluster] }}>● 对比剧本</strong> {playLabel(comparePlay.play_id, comparePlay.play_name)}（{CLUSTER_NAMES[compareClusterId!]}）
                   </span>
                 )}
                 {!comparePlay && currentPlay && (

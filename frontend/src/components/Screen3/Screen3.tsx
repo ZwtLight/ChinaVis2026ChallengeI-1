@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import * as echarts from 'echarts';
 import { ANCIENT_THEME } from '../../lib/echartsTheme';
 import { useModule3ThemeAnalysis } from '../../hooks/useApi';
+import { createPlayLabel } from '../../lib/playIdentity';
 import { useGlobalState } from '../../hooks/useGlobalState';
 import type { Module3MultiPanel, Module3PlayRecord, Module3RiverMode } from '../../types';
 import './Screen3.css';
@@ -43,6 +44,9 @@ interface EvidenceItem {
 export default function Screen3() {
   const { data } = useModule3ThemeAnalysis();
   const { selectedPlayId } = useGlobalState();
+  const playLabel = useMemo(() => createPlayLabel(
+    (data?.playRecords ?? []).map(p => ({ id: p.playId, name: p.playName }))
+  ), [data]);
   const containerRef = useRef<HTMLDivElement>(null);
   const riverRef = useRef<HTMLDivElement>(null);
   const chordRef = useRef<HTMLDivElement>(null);
@@ -237,7 +241,7 @@ export default function Screen3() {
         symbol: 'none',
         label: activePlay && activePeriodIndex >= 0 ? {
           show: true,
-          formatter: selectedMarkerText(activePlay),
+          formatter: selectedMarkerText(activePlay, playLabel(activePlay.playId, activePlay.playName, 7)),
           position: 'middle',
           distance: [0, -28],
           color: '#24190F',
@@ -265,7 +269,7 @@ export default function Screen3() {
       }
     };
     return [...themeSeries, markerSeries];
-  }, [activePlay, riverLayerBounds, smoothPixelPoints]);
+  }, [playLabel, activePlay, riverLayerBounds, smoothPixelPoints]);
 
   const riverTooltip = useCallback((params: any[]) => {
     if (!dataStore) return '';
@@ -711,7 +715,7 @@ export default function Screen3() {
                   <div className="screen3-strength-row"><span className="screen3-strength-line" style={{ height: 3, opacity: 0.55 }}></span><span>中</span></div>
                   <div className="screen3-strength-row"><span className="screen3-strength-line" style={{ height: 1.5, opacity: 0.35 }}></span><span>弱</span></div>
                   <div className="screen3-top5">
-                    <div className="screen3-note-title">{activePlay ? '《' + (activePlay.playName.length > 10 ? activePlay.playName.slice(0, 10) + '…' : activePlay.playName) + '》Top 5' : '共现强度 Top 5'}</div>
+                    <div className="screen3-note-title">{activePlay ? '《' + playLabel(activePlay.playId, activePlay.playName, 10) + '》Top 5' : '共现强度 Top 5'}</div>
                     <div id="coTop5">
                       {top5Edges.slice(0, 5).map(([a, b, v]) => (
                         <div key={a + b} className="screen3-top-row">
@@ -798,8 +802,7 @@ function richTooltip(content: string) {
   return '<div style="font-family:SimSun,serif;color:#24190F;line-height:1.65">' + content + '</div>';
 }
 
-function selectedMarkerText(record: Module3PlayRecord) {
-  const name = record.playName.length > 7 ? record.playName.slice(0, 7) + '…' : record.playName;
+function selectedMarkerText(record: Module3PlayRecord, name: string) {
   return '《' + name + '》\n' + record.period;
 }
 

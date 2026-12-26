@@ -21,16 +21,15 @@
 ```mermaid
 flowchart TD
     A[剧目选择与页面切换] --> B[React 全局状态]
-    B --> C[第一、三、四、五屏]
+    B --> C[五个 React 页面]
     C -->|请求 /api| D[Flask 数据接口]
-    D --> E[读取 data 下的 JSON 文件]
-    B -->|postMessage 同步剧目| F[第二屏 iframe]
-    F --> G[加载 task2 静态脚本与关系数据]
+    D --> E[读取各模块分析数据]
 ```
 
 - **页面与状态**　`App.tsx` 负责切换页面，`useGlobalState.tsx` 共享当前剧目、对照剧目、阶段和高亮对象。各页面按需使用这些状态。
-- **数据请求**　`useApi.ts` 封装常用请求。开发时，Vite 将 `/api` 请求转发至 Flask。后端提供 15 个业务接口，按需读取相应模块的数据。
-- **人物关系网络**　第二屏通过同源 iframe 加载 `/task2/index.html`。外层页面将剧目编号和名称传给内嵌页面，关系网络由独立脚本绘制。
+- **数据请求**　`useApi.ts` 封装常用请求。开发时，Vite 将 `/api` 请求转发至 Flask。后端提供 16 个业务接口，按需读取相应模块的数据。
+- **人物关系网络**　第二屏通过 `/api/module2_network` 获取关系数据。React 管理挂载、剧目选择和销毁，Shadow DOM 隔离样式，SVG 和 Canvas 负责绘图。选择具体剧目会同步顶部选择器，下钻时自动展示的代表剧目仅在第二屏生效。
+- **同名剧目**　名称后括号内为 ID 后四位。联动使用完整 ID，后四位也可能重复，不作为唯一标识。
 
 ### 目录导航
 
@@ -43,7 +42,7 @@ flowchart TD
 | `frontend/src/components/Screen1/` 至 `Screen5/` | 五个页面及各自的可视化组件 |
 | `frontend/src/components/Common/` | 剧目选择器等公共组件 |
 | `frontend/src/hooks/` | 全局状态与 API 请求 |
-| `frontend/public/task2/` | 人际谱系的独立页面、脚本和数据 |
+| `data/Module2/data.js` | 关系网络原始数据。Flask 仅提取并校验其中的 JSON，不执行脚本 |
 | `frontend/vite.config.ts` | 开发端口与代理配置 |
 
 ## 本地运行
@@ -110,13 +109,13 @@ npm run preview
 
 构建脚本先执行 TypeScript 编译检查，再由 Vite 生成 `frontend/dist/`。预览地址以终端输出为准。需要数据的页面仍依赖 Flask 服务。
 
-正式部署时，使用静态服务器托管 `dist/`，将同源的 `/api/` 请求转发到后端，并确保站点根路径下的 `/task2/` 可访问。当前 Flask 入口启用了调试模式，仅供开发使用，部署前应关闭调试并使用生产级 WSGI 服务。
+正式部署时，使用静态服务器托管 `dist/`，将同源的 `/api/` 请求转发到后端。当前 Flask 入口启用了调试模式，仅供开发使用，部署前应关闭调试并使用生产级 WSGI 服务。
 
 ## 常见问题
 
 | 现象 | 排查方法 |
 | --- | --- |
 | 页面打开后剧目列表为空 | 先访问 `http://localhost:5000/api/plays`，再通过前端地址访问 `/api/plays`，分别检查后端和代理。 |
-| 只有人际谱系为空白 | 在前端地址下直接打开 `/task2/index.html`，检查 `data.js`、`hierarchy.js` 和 `app.js` 是否加载成功。 |
+| 只有人际谱系为空白 | 检查 `/api/module2_network` 响应及 `data/Module2/data.js`，确认返回的 plays 数组非空。 |
 | 剧目发展接口返回错误 | 核对 `data/Module4/play_cluster_debelop.json` 是否存在。当前文件名使用 `debelop`，接口路径使用 `/api/play_cluster_develop`。 |
 | 修改后端端口后前端取不到数据 | 同步修改 `frontend/vite.config.ts` 中的代理目标并重启 Vite。 |

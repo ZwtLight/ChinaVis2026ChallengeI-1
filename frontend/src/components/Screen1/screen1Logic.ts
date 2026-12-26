@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { loadModule1 } from '../../hooks/useApi';
 import * as echarts from 'echarts';
 import { ANCIENT_THEME } from '../../lib/echartsTheme';
 const periods = ["神话传奇", "先秦两汉", "三国两晋南北朝", "隋唐五代", "宋", "元", "明", "清", "近现代"];
@@ -653,6 +654,7 @@ function getAllScriptCharacters() {
     script.characters.map((character) => ({
       ...character,
       scriptTitle: script.title,
+      scriptId: script.id,
       period: getMergedPeriodLabel(script.period),
       sourcePeriod: script.period
     }))
@@ -670,6 +672,10 @@ function getPlayContextFromLocation() {
 function findScriptByLinkedContext(playId, playName) {
   const normalizedId = typeof playId === "string" ? playId.trim() : "";
   const normalizedName = typeof playName === "string" ? playName.trim() : "";
+
+  const exact = normalizedId && scriptCharacterLibrary.find(script =>
+    script.id && String(script.id).replace(/^0+/, "") === normalizedId.replace(/^0+/, ""));
+  if (exact) return exact;
 
   if (normalizedName) {
     const byName = scriptCharacterLibrary.find((script) =>
@@ -721,6 +727,9 @@ function getLinkedPlayCharacters() {
 
 function isLinkedPlayCharacter(character) {
   if (!currentLinkedPlay?.playTitle) return false;
+  if (character?.scriptId && currentLinkedPlay.script?.id) {
+    return character.scriptId === currentLinkedPlay.script.id;
+  }
   return character?.scriptTitle === currentLinkedPlay.playTitle;
 }
 
@@ -736,11 +745,6 @@ function applyPlayLinkage(playId, playName = "") {
   selected.periodRoleFocus = null;
   selected.subrole = null;
 }
-
-window.setTask1PlayLinkage = function setTask1PlayLinkage(playId) {
-  applyPlayLinkage(playId);
-  renderAll();
-};
 
 function getCharactersBySelection({ role, subrole = null, period = null }) {
   return getAllScriptCharacters().filter((character) => {
@@ -1504,7 +1508,7 @@ function buildRoleCardsForRole(role) {
   if (realCharacters.length > 0) {
     return realCharacters.map((character, index) => ({
       title: character.name,
-      subtitle: `${character.scriptTitle} · ${character.subrole || character.role}`,
+      subtitle: `${displayTitle(character.scriptId, character.scriptTitle)} · ${character.subrole || character.role}`,
       description: character.identity,
       badges: [],
       accent: mixColor(roleTaxonomy[role].color, 0.1 + index * 0.04, "#fff8ec"),
@@ -1540,7 +1544,7 @@ function buildRoleCardsForPeriod(data, focusRole) {
   if (realCharacters.length > 0) {
     return realCharacters.map((character, index) => ({
       title: character.name,
-      subtitle: `${character.scriptTitle} · ${character.subrole || character.role}`,
+      subtitle: `${displayTitle(character.scriptId, character.scriptTitle)} · ${character.subrole || character.role}`,
       description: character.identity,
       badges: [],
       accent: mixColor(roleTaxonomy[character.role]?.color ?? "#bb8b2d", 0.08 + index * 0.04, "#fff8ec"),
@@ -1818,6 +1822,7 @@ function hydrateDataFromJson(data) {
 
   if (Array.isArray(data.scripts) && data.scripts.length) {
     scriptCharacterLibrary = data.scripts.map((script) => ({
+      id: script.script_id,
       title: script.title,
       period: getMergedPeriodLabel(script.period),
       characters: (script.characters ?? []).map((character) => ({
@@ -2291,7 +2296,8 @@ function renderPeriodPanel() {
   const featureSource = focusRole
     ? buildPeriodRoleFeatures(data, focusRole)
     : buildPeriodFeatures(data);
-  selectedName.textContent = currentLinkedPlay?.playTitle || data.label;
+  const title = currentLinkedPlay?.playTitle;
+  selectedName.textContent = title ? displayTitle(currentLinkedPlay.script?.id, title) : data.label;
   selectedSubtitle.textContent = currentLinkedPlay?.playTitle
     ? `所属时期：${data.label} · ${data.subtitle}`
     : data.subtitle;
@@ -2303,7 +2309,7 @@ function renderPeriodPanel() {
   chartHeading.textContent = focusRole ? `${data.label}${focusRole}谱系` : `${data.label}行当格局`;
   if (trendEChart) trendEChart.setAttribute("aria-label", focusRole ? `${data.label}${focusRole}行细分横向条形图` : `${data.label}四大行当横向条形图`);
 
-  renderFeatureCloud(featureSource.words, featureSource.color);
+  renderFeatureCloud(featureSource.words, featureSource.color, title || data.label);
 
   subroleList.replaceChildren();
   data.roles.forEach((roleItem, index) => {
@@ -3194,17 +3200,15 @@ function renderAll() {
   renderPanel();
 }
 
-export async function initializeScreen1(container: HTMLElement, playId?: string, playName?: string) {
+export async function initializeScreen1(container: HTMLElement, signal: AbortSignal) {
   bindElements(container);
 
   try {
-    const response = await fetch("/api/module1_data", { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`Failed to load module1_data: ${response.status}`);
-    }
-    const data = await response.json();
+    const data = await loadModule1(signal);
+    if (signal.aborted) return;
     hydrateDataFromJson(data);
   } catch (error) {
+    if (signal.aborted) return;
     console.warn("Task1 module1_data load failed, fallback to embedded demo data.", error);
     eraDistributionCache = periods.map((_, index) => buildEraDistribution(index));
   }
@@ -3213,21 +3217,28 @@ export async function initializeScreen1(container: HTMLElement, playId?: string,
     eraDistributionCache = periods.map((_, index) => buildEraDistribution(index));
   }
 
-  if (playId) {
-    applyPlayLinkage(playId, playName || "");
-  } else {
-    const playContext = getPlayContextFromLocation();
-    applyPlayLinkage(playContext.playId, playContext.playName);
-  }
+  const playContext = pendingSelection ?? getPlayContextFromLocation();
+  applyPlayLinkage(playContext.playId, playContext.playName);
+  ready = true;
   renderAll();
 }
 
-export function setTask1PlayLinkage(playId: string, playName: string) {
+let ready = false;
+let pendingSelection = null;
+function displayTitle(id, title) {
+  return id && pendingSelection?.label ? pendingSelection.label(String(id), title) : title;
+}
+
+export function setTask1PlayLinkage(playId: string, playName: string, label: (id: string, name: string) => string) {
+  pendingSelection = { playId, playName, label };
+  if (!ready) return;
   applyPlayLinkage(playId, playName);
   renderAll();
 }
 
 export function disposeScreen1() {
+  ready = false;
+  pendingSelection = null;
   if (trendChart) {
     trendChart.dispose();
     trendChart = null;

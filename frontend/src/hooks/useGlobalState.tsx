@@ -1,6 +1,11 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, useMemo, ReactNode } from 'react';
+
+import { usePlays } from './useApi';
+import { createPlayLabel } from '../lib/playIdentity';
 
 interface GlobalStateContextType {
+  catalog: ReturnType<typeof usePlays>;
+  playLabel: ReturnType<typeof createPlayLabel>;
   selectedPlayId: string;
   setSelectedPlayId: (id: string) => void;
   comparePlayId: string | null;
@@ -22,6 +27,8 @@ interface GlobalStateContextType {
 const GlobalStateContext = createContext<GlobalStateContextType | undefined>(undefined);
 
 export function GlobalStateProvider({ children }: { children: ReactNode }) {
+  const catalog = usePlays();
+  const playLabel = useMemo(() => createPlayLabel(catalog.data?.plays ?? []), [catalog.data]);
   const [selectedPlayId, setSelectedPlayId] = useState('');
   const [comparePlayId, setComparePlayId] = useState<string | null>(null);
   const [selectedStage, setSelectedStage] = useState<number | null>(null);
@@ -34,7 +41,7 @@ export function GlobalStateProvider({ children }: { children: ReactNode }) {
   return (
     <GlobalStateContext.Provider
       value={{
-        selectedPlayId,
+        catalog, playLabel, selectedPlayId,
         setSelectedPlayId,
         comparePlayId,
         setComparePlayId,

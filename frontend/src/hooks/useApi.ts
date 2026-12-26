@@ -18,12 +18,37 @@ import type {
 
 const API_BASE = '/api';
 
-async function fetchJSON<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(url, options);
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
   return response.json();
+}
+
+export function loadModule1(signal: AbortSignal) {
+  return fetchJSON<unknown>(`${API_BASE}/module1_data`, { cache: 'no-store', signal });
+}
+
+export interface NetworkData {
+  plays: Array<{ id: string; name: string; nodes: unknown[]; edges: unknown[] }>;
+}
+
+export function useModule2Network() {
+  const [data, setData] = useState<NetworkData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetchJSON<NetworkData>(`${API_BASE}/module2_network`, { signal })
+      .then(result => {
+        if (!result.plays?.length) throw new Error('暂无剧目关系数据');
+        if (!signal.aborted) setData(result);
+      })
+      .catch(err => { if (!signal.aborted) setError(err.message); });
+    return () => controller.abort();
+  }, []);
+  return { data, error };
 }
 
 export function usePlays() {

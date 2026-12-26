@@ -1,11 +1,9 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { usePlays } from '../../hooks/useApi';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useGlobalState } from '../../hooks/useGlobalState';
 import { EmptyState } from './Loading';
 
 export function PlaySelector() {
-  const { data, loading, error } = usePlays();
-  const { selectedPlayId, setSelectedPlayId } = useGlobalState();
+  const { catalog: { data, loading, error }, playLabel, selectedPlayId, setSelectedPlayId } = useGlobalState();
   const [inputValue, setInputValue] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -13,25 +11,11 @@ export function PlaySelector() {
   const plays = data?.plays || [];
   const selectedPlay = plays.find(p => p.id === selectedPlayId);
 
-  const displayNameMap = useMemo(() => {
-    const nameCounts = new Map<string, number>();
-    plays.forEach(p => nameCounts.set(p.name, (nameCounts.get(p.name) || 0) + 1));
-    const map = new Map<string, string>();
-    plays.forEach(p => {
-      if (nameCounts.get(p.name)! > 1) {
-        map.set(p.id, `${p.name}(${p.id.slice(0, 4)})`);
-      } else {
-        map.set(p.id, p.name);
-      }
-    });
-    return map;
-  }, [plays]);
-
-  const getDisplayName = useCallback((playId: string) => displayNameMap.get(playId) || '', [displayNameMap]);
+  const getDisplayName = useCallback((id: string) => playLabel(id), [playLabel]);
 
   const filtered = plays.filter(play => {
     const query = inputValue.toLowerCase().split('(')[0].trim();
-    return play.name.toLowerCase().includes(query);
+    return getDisplayName(play.id).toLowerCase().includes(query);
   });
 
   const handleSelect = useCallback((playId: string) => {

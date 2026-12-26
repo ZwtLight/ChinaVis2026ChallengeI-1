@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { initializeScreen1, setTask1PlayLinkage, disposeScreen1 } from "./screen1Logic";
 import { useGlobalState } from "../../hooks/useGlobalState";
-import { usePlays } from "../../hooks/useApi";
 import "./Screen1.css";
 
 export default function Screen1() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { selectedPlayId } = useGlobalState();
-  const { data } = usePlays();
+  const { selectedPlayId, playLabel, catalog: { data } } = useGlobalState();
   const selectedPlayName = useMemo(
     () => data?.plays?.find((play) => play.id === selectedPlayId)?.name ?? "",
     [data?.plays, selectedPlayId]
@@ -17,22 +15,18 @@ export default function Screen1() {
     const container = containerRef.current;
     if (!container) return;
 
-    initializeScreen1(container);
-
-    (window as any).setTask1PlayLinkage = (playId: string, playName: string) => {
-      setTask1PlayLinkage(playId, playName);
-    };
-
+    const controller = new AbortController();
+    initializeScreen1(container, controller.signal);
     return () => {
-      delete (window as any).setTask1PlayLinkage;
+      controller.abort();
       disposeScreen1();
     };
   }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
-    setTask1PlayLinkage(selectedPlayId, selectedPlayName);
-  }, [selectedPlayId, selectedPlayName]);
+    setTask1PlayLinkage(selectedPlayId, selectedPlayName, playLabel);
+  }, [selectedPlayId, selectedPlayName, playLabel]);
 
   return (
     <div ref={containerRef} className="screen1-root">
