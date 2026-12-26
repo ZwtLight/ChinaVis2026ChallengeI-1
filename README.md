@@ -35,6 +35,7 @@ flowchart TD
 
 | 路径 | 用途 |
 | --- | --- |
+| `start.py` | 统一启动和停止本地开发服务 |
 | `backend/app.py` | Flask 入口、路由与 JSON 读取逻辑 |
 | `backend/requirements.txt` | Python 依赖 |
 | `data/Module1/`、`data/Module3/` | 行当特征与主题分析数据 |
@@ -56,18 +57,16 @@ git clone --branch LightSubmit https://github.com/ZwtLight/ChinaVis2026.git
 cd ChinaVis2026
 ```
 
-已有本地仓库时，可在仓库根目录执行 `git fetch origin` 和 `git switch LightSubmit`。以下两个终端都从仓库根目录开始。
+已有本地仓库时，可在仓库根目录执行 `git fetch origin` 和 `git switch LightSubmit`。以下命令均在仓库根目录执行。
 
-### 2. 启动后端
-
-在终端 A 创建虚拟环境。首次运行或依赖变化时安装依赖。
+### 2. 首次安装依赖
 
 **Windows PowerShell**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\.venv\Scripts\python.exe backend/app.py
+npm ci --prefix frontend
 ```
 
 **macOS / Linux**
@@ -75,24 +74,25 @@ python -m venv .venv
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r backend/requirements.txt
-.venv/bin/python backend/app.py
+npm ci --prefix frontend
 ```
 
-保持终端运行。打开 [剧目列表](http://localhost:5000/api/plays) 应能看到 JSON 数据。[接口说明](http://localhost:5000/docs) 提供部分请求示例，完整路由见 `backend/app.py`。
+依赖已安装时可直接启动。脚本优先使用根目录的 `.venv`，不存在时使用运行脚本的 Python 环境，无需手动激活虚拟环境。
 
-### 3. 启动前端
+### 3. 一键启动与停止
 
-在终端 B 执行：
+Windows 使用 `python start.py`，macOS / Linux 使用 `python3 start.py`。保留这个终端即可同时查看前后端日志。
 
-```bash
-cd frontend
-npm ci
-npm run dev
-```
+- 等 Flask 和 Vite 都启动后，打开 [系统首页](http://127.0.0.1:3000/)。
+- 在同一终端按一次 **Ctrl+C**，同时停止前后端并释放端口。
+- 前端支持热更新。统一启动时关闭 Flask 自动重载和交互式调试器，修改 Python 代码后请停止并重新启动。
+- 服务仅监听本机。端口被占用或任一服务退出时，脚本会停止本次启动的另一项服务，不会终止原来占用端口的进程。
 
-访问 [http://localhost:3000](http://localhost:3000)。若端口被占用，以 Vite 输出的 Local 地址为准。下次启动时，保留已有环境和依赖即可，只需分别运行后端启动命令和 `npm run dev`。停止服务时，在两个终端分别按 `Ctrl+C`。
+需要单独调试时，仍可在两个终端分别运行后端和前端。后端使用 Windows 的 `.\.venv\Scripts\python.exe backend/app.py` 或 macOS / Linux 的 `.venv/bin/python backend/app.py`，前端使用 `npm run dev --prefix frontend`。单独启动时需分别停止。
 
 ### 4. 检查运行结果
+
+打开 [剧目列表](http://127.0.0.1:5000/api/plays) 可查看后端 JSON 数据，[接口说明](http://127.0.0.1:5000/docs) 提供部分请求示例。
 
 1. 确认首页显示“综观汇析”，顶部剧目选择器能列出剧目。
 2. 选择另一部戏，切换到“人际谱系”，核对剧目画像与所选剧目是否一致。
@@ -109,13 +109,13 @@ npm run preview
 
 构建脚本先执行 TypeScript 编译检查，再由 Vite 生成 `frontend/dist/`。预览地址以终端输出为准。需要数据的页面仍依赖 Flask 服务。
 
-正式部署时，使用静态服务器托管 `dist/`，将同源的 `/api/` 请求转发到后端。当前 Flask 入口启用了调试模式，仅供开发使用，部署前应关闭调试并使用生产级 WSGI 服务。
+正式部署时，使用静态服务器托管 `dist/`，将同源的 `/api/` 请求转发到后端。直接运行 `backend/app.py` 时启用了调试模式，仅供开发使用，部署前应关闭调试并使用生产级 WSGI 服务。
 
 ## 常见问题
 
 | 现象 | 排查方法 |
 | --- | --- |
-| 页面打开后剧目列表为空 | 先访问 `http://localhost:5000/api/plays`，再通过前端地址访问 `/api/plays`，分别检查后端和代理。 |
+| 页面打开后剧目列表为空 | 先访问 `http://127.0.0.1:5000/api/plays`，再通过前端地址访问 `/api/plays`，分别检查后端和代理。 |
 | 只有人际谱系为空白 | 检查 `/api/module2_network` 响应及 `data/Module2/data.js`，确认返回的 plays 数组非空。 |
 | 剧目发展接口返回错误 | 核对 `data/Module4/play_cluster_debelop.json` 是否存在。当前文件名使用 `debelop`，接口路径使用 `/api/play_cluster_develop`。 |
-| 修改后端端口后前端取不到数据 | 同步修改 `frontend/vite.config.ts` 中的代理目标并重启 Vite。 |
+| 提示端口已被占用 | 检查 3000 和 5000 端口，先停止自己之前启动的服务，再运行统一启动脚本。 |
