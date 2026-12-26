@@ -1,0 +1,1 @@
+export { ModuleB } from './ModuleB';

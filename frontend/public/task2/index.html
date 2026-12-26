@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>京剧角色关系网络</title>
+    <link rel="stylesheet" href="./styles.css?v=relation-pattern-left-v1" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="stage">
+        <section class="graph-duo" aria-label="剧目层级与角色关系网络">
+          <section class="hierarchy-network-wrap" aria-label="可交互剧目层级网络">
+            <div class="network-head">
+              <div>
+                <h2 id="hierarchyTitle">剧目分类网络</h2>
+                <p id="hierarchyCrumbs">从大类开始下钻</p>
+              </div>
+              <button id="hierarchyBack" class="icon-button" type="button" disabled>上一层</button>
+            </div>
+            <svg id="hierarchyGraph" role="img" aria-label="剧与剧之间的层级关系网络"></svg>
+            <div id="hierarchyHint" class="hierarchy-hint">单击节点逐层进入</div>
+          </section>
+
+          <section class="graph-wrap" aria-label="角色关系网络">
+            <section id="typeOverview" class="type-overview" aria-label="不同类型剧目关系构成对比">
+              <div class="type-overview-head">
+                <div>
+                  <h2 id="typeOverviewTitle">不同类型剧目的网络特征</h2>
+                  <span id="typeOverviewEyebrow">全库关系构成</span>
+                </div>
+                <p id="typeOverviewDescription"></p>
+              </div>
+              <div id="typeStackedBars" class="type-stacked-bars"></div>
+              <div id="typeStackedLegend" class="type-stacked-legend"></div>
+            </section>
+            <canvas id="starfield" aria-hidden="true"></canvas>
+            <svg id="graph" role="img" aria-label="可交互角色关系图"></svg>
+            <div class="node-legend graph-legend" aria-label="节点行当图例">
+              <b>行当</b>
+              <span><i class="legend-sheng"></i>生</span>
+              <span><i class="legend-dan"></i>旦</span>
+              <span><i class="legend-jing"></i>净</span>
+              <span><i class="legend-chou"></i>丑</span>
+              <span><i class="legend-other"></i>其他</span>
+            </div>
+            <div class="line-legend graph-legend" aria-label="线条关系图例">
+              <b>具体关系</b>
+            </div>
+            <div class="network-player" aria-label="剧情推进控制">
+              <button id="playbackRestart" class="player-icon" type="button" title="从头播放" aria-label="从头播放">↺</button>
+              <button id="playbackToggle" class="player-icon primary" type="button" title="播放或暂停" aria-label="播放或暂停">▶</button>
+              <button id="playbackHiddenPause" class="hidden-pause-control" type="button" aria-label="暂停全局网络演进" tabindex="-1">暂停</button>
+              <div class="player-state">
+                <strong id="playbackScene">开场</strong>
+                <span id="playbackCount">人物关系尚未展开</span>
+              </div>
+              <input id="playbackRange" type="range" min="0" max="1" value="0" aria-label="剧本推进进度" />
+              <select id="playbackSpeed" aria-label="播放速度">
+                <option value="0.65">0.65x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.6">1.6x</option>
+              </select>
+              <button id="playbackHidePanel" class="player-hide-option" type="button" aria-label="隐藏进度控制框">收起</button>
+            </div>
+            <button id="playbackRestorePanel" class="player-restore-option" type="button" aria-label="恢复进度控制框">进度</button>
+            <div id="hint" class="hint">网络随台词顺序自动生长；单击角色可聚焦查看</div>
+          </section>
+        </section>
+      </section>
+
+      <section class="compare-strip hierarchy-strip" aria-label="剧目与人物信息">
+        <div class="bottom-info-card play-info-card">
+          <h2 id="playInfoTitle">剧目画像</h2>
+          <div id="playMeta" class="meta-grid"></div>
+          <div class="embedded-section">
+            <h3>关系构建</h3>
+            <p class="insight">
+              互动密度表示发生连续对白的角色对占全部可能角色配对的比例；明确亲缘标注为“父子、结义兄弟”等，双向台词证据标注为“父子相称、姐妹相称”等，点击角色可滑动换位。
+            </p>
+            <h3>结构特征</h3>
+            <p id="networkInsight" class="insight"></p>
+            <div id="methodBars" class="bars"></div>
+          </div>
+        </div>
+        <div class="bottom-info-card hero-info-card">
+          <h2 id="heroInfoTitle">中心人物</h2>
+          <div id="heroCard" class="hero-card"></div>
+          <div class="embedded-section">
+            <div class="relation-carousel-head">
+              <h3>互动关系</h3>
+              <div class="relation-carousel-controls" aria-label="切换互动关系">
+                <button id="relationPrev" type="button" aria-label="上一条互动关系">‹</button>
+                <span id="relationPage">0 / 0</span>
+                <button id="relationNext" type="button" aria-label="下一条互动关系">›</button>
+              </div>
+            </div>
+            <div id="relationList" class="relation-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./data.js?v=team-network-evolution-v1"></script>
+    <script src="./hierarchy.js?v=relation-pattern-left-v1"></script>
+    <script src="./app.js?v=relation-pattern-left-v1"></script>
+  </body>
+</html>

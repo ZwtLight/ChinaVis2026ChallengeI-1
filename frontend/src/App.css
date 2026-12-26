@@ -1,0 +1,152 @@
+/* 古朴风格核心色号 */
+/* 主色调：#8B4513 (深棕/茶色) */
+/* 背景：#F5E6E3 (米黄/宣纸色) */
+/* 边框：#CD853F (秘鲁/古铜色) */
+/* 文字：#3D2914 (深褐) */
+/* 点缀：#D2691E (巧克力色) */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: '华文楷体', 'STKaiti', 'KaiTi', '楷体', 'SimKai', serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #F6E9D8;
+  color: #3D2914;
+  min-height: 100vh;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-switcher {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 16px;
+  background: linear-gradient(135deg, #8B4513 0%, #5D3A1A 100%);
+  box-shadow: 0 2px 8px rgba(139, 69, 19, 0.3);
+}
+
+.play-selector-container {
+  display: flex;
+  align-items: center;
+}
+
+.play-selector-container label {
+  font-size: 16px;
+  color: #F6E9D8;
+  font-weight: 500;
+  margin-right: 10px;
+}
+
+.play-selector-container select {
+  background: rgba(245, 230, 211, 0.15);
+  border: 1px solid #CD853F;
+  color: #F6E9D8;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 200px;
+}
+
+.play-selector-container select option {
+  background: #8B4513;
+  color: #F6E9D8;
+}
+
+.switch-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.switch-btn {
+  padding: 5px 10px;
+  border: 1px solid #CD853F;
+  border-radius: 6px;
+  background: rgba(245, 230, 211, 0.1);
+  color: #F6E9D8;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.switch-btn:hover {
+  background: rgba(245, 230, 211, 0.2);
+  color: #fff;
+}
+
+.switch-btn.active {
+  background: #D2691E;
+  border-color: #D2691E;
+  color: #fff;
+}
+
+.main-content {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 24px;
+  background: #8B4513;
+  color: #F6E9D8;
+  font-size: 14px;
+  border-top: 1px solid #CD853F;
+}
+
+@media (max-width: 900px) {
+  .screen-switcher {
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .switch-buttons {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .switch-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .play-selector-container select {
+    min-width: 160px;
+  }
+}
+
+@media (max-width: 768px) {
+  .footer {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 16px;
+    text-align: center;
+  }
+}
+
+.left-text {
+  color: #F6E9D8;  /* 米黄色文字，配合深棕色背景 */
+  font-size: 23px;
+  font-weight: bold;
+  padding: 0px 0px;
+  margin-right: 10px;
+}
+

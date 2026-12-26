@@ -1,0 +1,2853 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戏韵万象 - 任务三</title>
+  <script src="assets/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg-paper: #EFE4CF;
+      --text-primary: #24190F;
+      --text-secondary: #6F573A;
+      --border-color: #9E7C4C;
+      --grid-color: #D8C8AB;
+      --cinnabar: #A7352A;
+      --gold: #C59B45;
+      /* 重新设计：十个主题从暖色到冷色的连续渐变 */
+      /* 1 忠义 - 暖 (深红 → 橙粉) */
+      --theme-zhongyi-start: #5F3030;
+      --theme-zhongyi-end: #9A5953;
+      --theme-zhongyi: #7A3E3B;
+
+      /* 2 权谋 - 烧橙 */
+      --theme-quanmou-start: #73583A;
+      --theme-quanmou-end: #AA7D4D;
+      --theme-quanmou: #8E693F;
+
+      /* 3 战争 - 琥珀 */
+      --theme-zhanzheng-start: #77623E;
+      --theme-zhanzheng-end: #B08D55;
+      --theme-zhanzheng: #947145;
+
+      /* 4 亲情 - 暖金向绿过渡 */
+      --theme-qingqing-start: #787C52;
+      --theme-qingqing-end: #A1A46D;
+      --theme-qingqing: #8A8F5A;
+
+      /* 5 离散 - 绿 */
+      --theme-lisan-start: #617B61;
+      --theme-lisan-end: #85A084;
+      --theme-lisan: #708A70;
+
+      /* 6 悲情 - 青绿到浅蓝（过渡向冷） */
+      --theme-beiqing-start: #52777A;
+      --theme-beiqing-end: #7FA3A0;
+      --theme-beiqing: #638D8D;
+
+      /* 7 宫廷 - 蓝 */
+      --theme-gongting-start: #46647F;
+      --theme-gongting-end: #7390AA;
+      --theme-gongting: #577591;
+
+      /* 8 使命 - 深蓝→靛 */
+      --theme-shiming-start: #594A66;
+      --theme-shiming-end: #89768F;
+      --theme-shiming: #6E5A76;
+
+      /* 9 牺牲 - 赭红 */
+      --theme-xisheng-start: #724B45;
+      --theme-xisheng-end: #A17066;
+      --theme-xisheng: #865A52;
+
+      /* 10 幽冥 - 冷暗紫 / 深蓝 */
+      --theme-youming-start: #354353;
+      --theme-youming-end: #63717D;
+      --theme-youming: #465766;
+      --ink-deep: #120F0A;
+      --paper-light: #F7EEDB;
+      --paper-dark: #D8C49C;
+      --gold-soft: #E3C36B;
+      --cinnabar-dark: #69241E;
+      --shadow-color: rgba(18, 15, 10, 0.30);
+    }
+
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body { font-size: 18px; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      color: var(--text-primary);
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(135deg, color-mix(in srgb, var(--paper-light) 76%, transparent), color-mix(in srgb, var(--paper-dark) 30%, transparent)),
+        radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--gold-soft) 15%, transparent), transparent 30%),
+        radial-gradient(circle at 88% 86%, color-mix(in srgb, var(--cinnabar) 10%, transparent), transparent 34%);
+      font-family: "SimSun", "STSong", serif;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: repeat(7, minmax(0, 1fr));
+      gap: 14px;
+      height: calc(100vh - 28px);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .grid { display: grid; }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .gap-5 { gap: 14px; }
+    .h-\[calc\(100vh-40px\)\] { height: calc(100vh - 28px); }
+    .col-span-6 { grid-column: span 6 / span 6; }
+    .col-span-12 { grid-column: span 12 / span 12; }
+    .row-span-4 { grid-row: span 4 / span 4; }
+    .row-span-3 { grid-row: span 3 / span 3; }
+    .row-span-7 { grid-row: span 7 / span 7; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+
+    .chart-container {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 14px;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(135deg, color-mix(in srgb, var(--paper-light) 76%, transparent), color-mix(in srgb, var(--paper-dark) 30%, transparent)),
+        radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--gold-soft) 15%, transparent), transparent 30%),
+        radial-gradient(circle at 88% 86%, color-mix(in srgb, var(--cinnabar) 10%, transparent), transparent 34%);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--paper-light) 70%, transparent),
+        inset 0 0 30px color-mix(in srgb, var(--paper-dark) 30%, transparent),
+        0 13px 30px var(--shadow-color);
+      isolation: isolate;
+    }
+
+    .chart-container::before {
+      position: absolute;
+      inset: 8px;
+      z-index: -1;
+      content: "";
+      border: 1px solid color-mix(in srgb, var(--border-color) 36%, transparent);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .chart-container::after {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      z-index: -1;
+      width: 124px;
+      height: 46px;
+      content: "";
+      opacity: 0.22;
+      background:
+        radial-gradient(ellipse at 16% 70%, var(--text-secondary) 0 14%, transparent 15%),
+        radial-gradient(ellipse at 36% 62%, var(--text-secondary) 0 18%, transparent 19%),
+        radial-gradient(ellipse at 58% 70%, var(--text-secondary) 0 16%, transparent 17%),
+        radial-gradient(ellipse at 76% 60%, var(--text-secondary) 0 13%, transparent 14%);
+      pointer-events: none;
+    }
+
+    .chart-title {
+      position: relative;
+      flex: 0 0 auto;
+      margin-bottom: 6px;
+      padding-left: 12px;
+      font-size: clamp(24px, 1.65vw, 30px);
+      font-weight: bold;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .chart-title::before {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 4px;
+      height: 20px;
+      content: "";
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--gold-soft), var(--cinnabar));
+      box-shadow: 0 0 10px color-mix(in srgb, var(--gold-soft) 45%, transparent);
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex: 0 0 auto;
+    }
+
+    .button-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding: 2px;
+      border: 1px solid color-mix(in srgb, var(--border-color) 58%, transparent);
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--paper-light) 52%, transparent);
+      box-shadow: inset 0 0 10px color-mix(in srgb, var(--paper-dark) 25%, transparent);
+    }
+
+    .mode-button {
+      font-family: "SimSun", "STSong", serif;
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 1;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper-light) 30%, transparent);
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-active {
+      color: var(--paper-light);
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, var(--cinnabar), var(--cinnabar-dark));
+    }
+
+    .btn-inactive {
+      color: var(--text-primary);
+      border: 1px solid color-mix(in srgb, var(--text-secondary) 68%, transparent);
+      background-color: color-mix(in srgb, var(--bg-paper) 82%, var(--paper-light));
+    }
+
+    .chart-body { width: 100%; min-height: 0; flex: 1 1 auto; }
+    .river-wrap, .chord-wrap { position: relative; width: 100%; min-height: 0; flex: 1 1 auto; }
+    .unified-container {
+      border: 0;
+      border-radius: 0;
+      padding: 12px 14px 12px;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .unified-container::before,
+    .unified-container::after {
+      display: none;
+    }
+
+    .viz-unified-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 4fr) minmax(0, 3fr);
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .viz-section {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+    }
+
+    .chord-container {
+      grid-column: 1 / span 6;
+      grid-row: 1;
+      padding: 10px 16px 8px 8px;
+    }
+
+    .mini-container {
+      grid-column: 7 / span 6;
+      grid-row: 1;
+      padding: 10px 8px 8px 16px;
+      border-left: 1px solid color-mix(in srgb, var(--border-color) 42%, transparent);
+    }
+
+    .river-container {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 10px 8px 0;
+      border-top: 1px solid color-mix(in srgb, var(--border-color) 42%, transparent);
+    }
+
+    .chord-wrap { overflow: visible; padding: 4px 0 0; }
+    #riverChart { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #chordChart {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      background: transparent;
+      display: block;
+    }
+    .chord-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .chord-sidebar {
+      position: absolute;
+      left: 20px;
+      top: 72px;
+      width: 240px;
+      z-index: 4;
+    }
+
+    .chord-edge {
+      fill: none;
+      stroke-linecap: round;
+      cursor: pointer;
+      transition: opacity 0.16s ease, stroke-width 0.16s ease;
+      mix-blend-mode: multiply;
+    }
+
+    .chord-edge:hover {
+      opacity: 0.92;
+    }
+
+    .chord-node {
+      cursor: pointer;
+      stroke: var(--gold-soft);
+      stroke-width: 2;
+      filter: drop-shadow(0 2px 3px rgba(18, 15, 10, 0.18));
+    }
+
+    .chord-text {
+      fill: var(--text-primary);
+      font-family: "SimSun", "STSong", serif;
+      font-size: clamp(14px, 1.05vw, 18px);
+      font-weight: bold;
+      dominant-baseline: middle;
+      pointer-events: none;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .theme-legend {
+      position: absolute;
+      right: 12px;
+      top: 24px;
+      width: 104px;
+      padding: 8px 7px;
+      border-left: 1px solid color-mix(in srgb, var(--border-color) 38%, transparent);
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--paper-light) 26%, transparent);
+      backdrop-filter: blur(1px);
+    }
+
+    .theme-legend li, .strength-row, .top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 24px;
+      font-size: 17px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .theme-legend li {
+      gap: 7px;
+      height: 21px;
+      font-size: 15px;
+    }
+
+    .theme-legend .dot {
+      width: 8px;
+      height: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      border: 1px solid color-mix(in srgb, var(--paper-light) 45%, transparent);
+      box-shadow: 0 0 5px color-mix(in srgb, var(--ink-deep) 20%, transparent);
+    }
+
+    .chord-note {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 240px;
+      padding: 14px 12px;
+      border-right: 1px solid color-mix(in srgb, var(--border-color) 46%, transparent);
+      border-left: 0;
+      color: var(--text-secondary);
+      background: color-mix(in srgb, var(--paper-light) 32%, transparent);
+      overflow: hidden;
+    }
+
+    .chord-labels {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: block;
+      pointer-events: none;
+    }
+
+    .chord-label {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-primary);
+      font-size: clamp(15px, 1.05vw, 19px);
+      font-weight: bold;
+      line-height: 1;
+      text-shadow: 0 1px 0 color-mix(in srgb, var(--paper-light) 70%, transparent);
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chord-label::before {
+      width: 9px;
+      height: 9px;
+      content: "";
+      display: none;
+      border: 1px solid var(--gold-soft);
+      border-radius: 50%;
+      background: var(--label-color);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--gold-soft) 38%, transparent);
+    }
+
+    .note-title {
+      margin-bottom: 8px;
+      color: var(--text-primary);
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .strength-line {
+      display: inline-block;
+      width: 48px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      opacity: 0.7;
+    }
+
+    .top5 {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid color-mix(in srgb, var(--border-color) 38%, transparent);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .top5 .note-title {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    #coTop5 {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .top-row {
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      min-height: 22px;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      line-height: 1.32;
+      white-space: normal;
+    }
+
+    .top-row span:last-child {
+      min-width: 0;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .top-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      margin-top: 6px;
+      border-radius: 50%;
+    }
+
+    #multiChart {
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      gap: 8px;
+      overflow: visible;
+    }
+
+    .mini-panel {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 8px 7px;
+      overflow: visible;
+      border: 1px solid color-mix(in srgb, var(--border-color) 36%, transparent);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--paper-light) 58%, transparent), color-mix(in srgb, var(--paper-dark) 18%, transparent)),
+        radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--gold-soft) 13%, transparent), transparent 46%);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--paper-light) 50%, transparent),
+        inset 0 0 12px color-mix(in srgb, var(--paper-dark) 15%, transparent);
+    }
+
+    .mini-panel.is-selected {
+      z-index: 20;
+      border-color: color-mix(in srgb, var(--cinnabar) 70%, var(--gold-soft));
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--gold-soft) 58%, transparent),
+        inset 0 0 16px color-mix(in srgb, var(--cinnabar) 12%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--cinnabar) 24%, transparent);
+    }
+
+    .mini-head {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 2px;
+      height: 50px;
+      color: var(--text-primary);
+      font-size: clamp(15px, 0.96vw, 19px);
+      font-weight: bold;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .mini-title-row,
+    .mini-count-row {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .mini-title-row {
+      gap: 7px;
+      height: 27px;
+    }
+
+    .mini-count-row {
+      gap: 4px;
+      height: 19px;
+      padding-left: 31px;
+    }
+
+    .mini-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-count {
+      flex: 0 0 auto;
+      color: var(--text-primary);
+      font-size: clamp(14px, 0.9vw, 18px);
+      font-weight: bold;
+    }
+
+    .mini-unit {
+      flex: 0 0 auto;
+      margin-left: -4px;
+      color: var(--text-primary);
+      font-size: clamp(12px, 0.78vw, 15px);
+      font-weight: bold;
+    }
+
+    .mini-selected-badge {
+      display: none;
+      margin-left: auto;
+      padding: 1px 7px;
+      color: var(--paper-light);
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--cinnabar), var(--cinnabar-dark));
+      font-size: 12px;
+      line-height: 18px;
+      box-shadow: 0 1px 4px rgba(18, 15, 10, 0.18);
+    }
+
+    .mini-panel.is-selected .mini-selected-badge {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mini-chart {
+      width: 100%;
+      min-height: 112px;
+      flex: 1 1 auto;
+      overflow: visible;
+      padding-top: 0;
+    }
+
+    .mini-selected-label {
+      position: absolute;
+      z-index: 80;
+      display: none;
+      padding: 4px 7px;
+      color: var(--text-primary);
+      border: 1px solid rgba(158,124,76,0.46);
+      border-radius: 5px;
+      background: rgba(247,238,219,0.9);
+      box-shadow: 0 4px 12px rgba(18,15,10,0.16);
+      font-family: "SimSun", "STSong", serif;
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1.22;
+      text-align: center;
+      white-space: pre-line;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+
+    .mini-selected-label.is-visible {
+      display: block;
+    }
+
+    .mini-desc {
+      margin-top: 3px;
+      color: var(--text-secondary);
+      font-size: clamp(12px, 0.84vw, 16px);
+      font-weight: bold;
+      line-height: 1.42;
+      min-height: 44px;
+      max-height: 54px;
+      overflow: hidden;
+      padding: 2px 4px 0 2px;
+    }
+
+    /* river-specific adjustments */
+    .river-wrap { padding: 0; min-height: 230px; }
+
+    .mini-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+      border-radius: 50%;
+      color: var(--mini-color, var(--cinnabar));
+      background: color-mix(in srgb, var(--paper-light) 60%, transparent);
+      font-size: 18px;
+      box-shadow: inset 0 0 7px color-mix(in srgb, var(--gold-soft) 28%, transparent);
+    }
+
+    .mini-panel:nth-child(1) { --mini-color: var(--theme-zhongyi); }
+    .mini-panel:nth-child(2) { --mini-color: var(--theme-quanmou); }
+    .mini-panel:nth-child(3) { --mini-color: var(--theme-qingqing); }
+    .mini-panel:nth-child(4) { --mini-color: var(--theme-beiqing); }
+    .mini-panel:nth-child(5) { --mini-color: var(--theme-gongting); }
+    .mini-panel:nth-child(6) { --mini-color: var(--theme-xisheng); }
+    .mini-panel:nth-child(7) { --mini-color: var(--theme-shiming); }
+    .mini-panel:nth-child(8) { --mini-color: var(--theme-youming); }
+
+    .evidence-panel {
+      position: fixed;
+      right: 20px;
+      top: 82px;
+      z-index: 40;
+      width: 360px;
+      max-height: calc(100vh - 104px);
+      overflow: auto;
+      padding: 18px 18px 16px;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(145deg, color-mix(in srgb, var(--paper-light) 82%, transparent), color-mix(in srgb, var(--paper-dark) 28%, transparent)),
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--gold-soft) 18%, transparent), transparent 30%);
+      box-shadow: 0 22px 55px rgba(18, 15, 10, 0.46), inset 0 0 0 1px color-mix(in srgb, var(--paper-light) 65%, transparent);
+      opacity: 0;
+      transform: translateX(18px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .evidence-panel.is-open {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .evidence-panel::before {
+      position: absolute;
+      inset: 7px;
+      content: "";
+      border: 1px solid color-mix(in srgb, var(--border-color) 34%, transparent);
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .evidence-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--paper-light) 56%, transparent);
+      font-size: 26px;
+      line-height: 24px;
+      cursor: pointer;
+    }
+
+    .evidence-title {
+      margin: 0 0 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid color-mix(in srgb, var(--border-color) 42%, transparent);
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 0;
+      cursor: move; /* allow dragging by title */
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .evidence-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .evidence-label { color: var(--text-secondary); font-weight: bold; }
+    .evidence-value { color: var(--text-primary); text-align: right; }
+    .evidence-theme { color: var(--cinnabar); font-size: 22px; font-weight: bold; }
+
+    .intensity-bar {
+      width: 160px;
+      height: 7px;
+      margin-top: 7px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--border-color) 35%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--paper-dark) 35%, transparent);
+    }
+
+    .intensity-fill {
+      width: 68%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cinnabar), var(--gold-soft));
+    }
+
+    .evidence-section {
+      margin-top: 14px;
+      padding-top: 13px;
+      border-top: 1px solid color-mix(in srgb, var(--border-color) 38%, transparent);
+      font-size: 17px;
+      line-height: 1.72;
+    }
+
+    .quote {
+      margin-top: 8px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      border-left: 3px solid var(--cinnabar);
+      background: color-mix(in srgb, var(--paper-light) 42%, transparent);
+    }
+
+    .stars { color: var(--gold); letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+  <main class="grid grid-cols-12 gap-5 h-[calc(100vh-40px)]">
+    <section class="chart-container unified-container col-span-12 row-span-7 flex flex-col">
+      <div class="viz-unified-grid">
+        <section class="viz-section chord-container">
+          <div class="chart-title">主题共现强度</div>
+          <div class="chord-wrap">
+            <div id="chordChart"></div>
+            <svg id="chordSvg" class="chord-svg" viewBox="0 0 420 420" preserveAspectRatio="xMidYMid meet"></svg>
+            <div id="chordLabels" class="chord-labels"></div>
+          </div>
+          <div class="chord-sidebar">
+            <div class="chord-note">
+              <div class="note-title">共现强度</div>
+              <div class="strength-row"><span class="strength-line" style="height: 5px;"></span><span>强</span></div>
+              <div class="strength-row"><span class="strength-line" style="height: 3px; opacity: .55;"></span><span>中</span></div>
+              <div class="strength-row"><span class="strength-line" style="height: 1.5px; opacity: .35;"></span><span>弱</span></div>
+              <div class="top5">
+                <div class="note-title">共现强度 Top 5</div>
+                <div id="coTop5"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="viz-section mini-container">
+          <div class="chart-title">六体裁主题结构</div>
+          <div id="multiChart">
+          </div>
+        </section>
+
+        <section class="viz-section river-container">
+          <div class="title-bar">
+            <div class="chart-title">年代主题规模指数</div>
+          </div>
+          <div class="river-wrap">
+            <div id="riverChart"></div>
+            <ul id="themeLegend" class="theme-legend"></ul>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <aside id="evidencePanel" class="evidence-panel" aria-live="polite">
+    <button id="evidenceClose" class="evidence-close" type="button" aria-label="关闭">×</button>
+    <h2 class="evidence-title">证据回溯</h2>
+    <div class="evidence-line"><span class="evidence-label">主题：</span><span id="evTheme" class="evidence-value evidence-theme">忠义</span></div>
+    <div class="evidence-line"><span class="evidence-label">主题簇：</span><span id="evCluster" class="evidence-value">忠义</span></div>
+    <div class="evidence-line"><span class="evidence-label">场次：</span><span id="evScene" class="evidence-value">第13场 决战</span></div>
+    <div class="evidence-line"><span class="evidence-label">强度：</span><span id="evStrength" class="evidence-value">0.92</span></div>
+    <div class="intensity-bar"><div id="evBar" class="intensity-fill"></div></div>
+    <div class="evidence-section">
+      <div><span class="evidence-label">关键词：</span><span id="evKeywords">尽忠报国 / 舍生取义 / 兄弟情义</span></div>
+      <div><span class="evidence-label">承载角色：</span><span id="evRoles">杨延昭、孟良、焦赞</span></div>
+    </div>
+    <div class="evidence-section">
+      <div class="evidence-label">原文证据【高主题促发文本】</div>
+      <div id="evQuote" class="quote">“将军有令，怎敢违背听调！”</div>
+      <div id="evSummary">第13场【决战】强调家国责任与阵前承诺。</div>
+    </div>
+    <div class="evidence-section">
+      <div><span class="evidence-label">来源：</span><span id="evSource">LLM 主题模型 + 规则</span></div>
+      <div><span class="evidence-label">置信度：</span><span id="evConfidence">0.92</span> <span class="stars">★★★★☆</span></div>
+    </div>
+  </aside>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const rootStyle = getComputedStyle(document.documentElement);
+      const cssVar = name => rootStyle.getPropertyValue(name).trim();
+      const color = {
+        bgPaper: cssVar('--bg-paper'),
+        paperLight: cssVar('--paper-light'),
+        textPrimary: cssVar('--text-primary'),
+        textSecondary: cssVar('--text-secondary'),
+        border: cssVar('--border-color'),
+        grid: cssVar('--grid-color'),
+        cinnabar: cssVar('--cinnabar'),
+        gold: cssVar('--gold'),
+        goldSoft: cssVar('--gold-soft'),
+        '忠义家国': cssVar('--theme-zhongyi'),
+        '权谋政治': cssVar('--theme-quanmou'),
+        '亲情伦理': cssVar('--theme-qingqing'),
+        '爱情婚姻': cssVar('--theme-beiqing'),
+        '正义审判': cssVar('--theme-gongting'),
+        '冲突复仇': cssVar('--theme-xisheng'),
+        '命运悲剧': cssVar('--theme-shiming'),
+        '神异教化': cssVar('--theme-youming')
+      };
+      const lockedThemeColors = Object.fromEntries(
+        ['忠义家国', '权谋政治', '亲情伦理', '爱情婚姻', '正义审判', '冲突复仇', '命运悲剧', '神异教化'].map(name => [name, color[name]])
+      );
+
+      // 渐变起止色映射（用于河流图渐变填充和小圆点提示）
+      const colorStart = {
+        '忠义家国': cssVar('--theme-zhongyi-start'),
+        '权谋政治': cssVar('--theme-quanmou-start'),
+        '亲情伦理': cssVar('--theme-qingqing-start'),
+        '爱情婚姻': cssVar('--theme-beiqing-start'),
+        '正义审判': cssVar('--theme-gongting-start'),
+        '冲突复仇': cssVar('--theme-xisheng-start'),
+        '命运悲剧': cssVar('--theme-shiming-start'),
+        '神异教化': cssVar('--theme-youming-start')
+      };
+
+      const colorEnd = {
+        '忠义家国': cssVar('--theme-zhongyi-end'),
+        '权谋政治': cssVar('--theme-quanmou-end'),
+        '亲情伦理': cssVar('--theme-qingqing-end'),
+        '爱情婚姻': cssVar('--theme-beiqing-end'),
+        '正义审判': cssVar('--theme-gongting-end'),
+        '冲突复仇': cssVar('--theme-xisheng-end'),
+        '命运悲剧': cssVar('--theme-shiming-end'),
+        '神异教化': cssVar('--theme-youming-end')
+      };
+
+      const rawThemeNames = ['忠义', '权谋', '战争', '亲情', '离散', '悲情', '宫廷', '使命', '牺牲', '幽冥'];
+      const themeOrder = ['忠义家国', '权谋政治', '亲情伦理', '爱情婚姻', '正义审判', '冲突复仇', '命运悲剧', '神异教化'];
+      const themeGroupMap = {
+        忠义: '忠义家国',
+        战争: '忠义家国',
+        权谋: '权谋政治',
+        宫廷: '正义审判',
+        亲情: '亲情伦理',
+        离散: '亲情伦理',
+        悲情: '爱情婚姻',
+        牺牲: '冲突复仇',
+        使命: '命运悲剧',
+        幽冥: '神异教化'
+      };
+      const themeKeywords = {
+        '忠义家国': '忠义、家国、忠诚',
+        '权谋政治': '权谋、政治、策略',
+        '亲情伦理': '亲情、伦理、家庭',
+        '爱情婚姻': '爱情、婚姻、情感',
+        '正义审判': '正义、审判、法理',
+        '冲突复仇': '冲突、复仇、对抗',
+        '命运悲剧': '命运、悲剧、宿命',
+        '神异教化': '神异、教化、超自然'
+      };
+
+      const genreOrder = [
+        { id: 'mini-history', name: '历史戏', icon: '史', color: cssVar('--theme-zhongyi'), description: '历史戏：以忠义与战争为主。', keywords: ['国', '汉', '唐', '宋', '明', '清', '曹', '刘', '关', '张', '赵', '诸葛', '司马', '孙', '岳', '杨家', '将', '军', '兵', '战', '阵', '取', '破', '关', '城', '营', '单刀', '空城', '失街亭'] },
+        { id: 'mini-family', name: '家庭戏', icon: '家', color: cssVar('--theme-qingqing'), description: '家庭戏：突出亲情与伦理抉择。', keywords: ['母', '父', '子', '儿', '女', '孝', '家', '教子', '寄子', '孟母', '桑园', '望儿', '探母', '认母', '夫妻', '兄弟'] },
+        { id: 'mini-case', name: '公案戏', icon: '案', color: cssVar('--theme-gongting'), description: '公案戏：以权谋与审判为核心。', keywords: ['案', '审', '铡', '断', '官', '狱', '诉', '状', '堂', '乌盆', '清官', '打龙袍', '玉堂春', '双包', '刺汤', '法'] },
+        { id: 'mini-love', name: '爱情戏', icon: '爱', color: cssVar('--theme-beiqing'), description: '爱情戏：聚焦情感纠葛与离合。', keywords: ['爱', '情', '婚', '姻', '缘', '鸾', '凤', '钗', '镯', '西厢', '春闺', '梅龙', '拾玉镯', '花魁', '佳期', '鸳鸯', '红楼', '黛玉'] },
+        { id: 'mini-legend', name: '传奇戏', icon: '传', color: cssVar('--theme-youming'), description: '传奇戏：以奇幻与人物传奇为主。', keywords: ['神', '仙', '佛', '鬼', '魂', '妖', '梦', '雷', '天', '阴阳', '目莲', '白蛇', '龙', '洞', '山', '寺', '庙', '莲', '精'] },
+        { id: 'mini-world', name: '世情戏', icon: '世', color: cssVar('--theme-lisan'), description: '世情戏：刻画人情世故与社会议题。', keywords: ['卖', '借', '打渔', '闹', '骂', '表功', '花鼓', '酒', '楼', '园', '宴', '会', '院', '亭', '店', '庄', '生活', '世情'] }
+      ];
+
+      const periodOrder = ['神话传奇', '先秦两汉', '三国两晋南北朝', '隋唐五代', '宋', '元', '明', '清', '近现代'];
+      const clusterThemeMap = {
+        0: '权谋政治',
+        1: '神异教化',
+        2: '冲突复仇',
+        3: '命运悲剧',
+        4: '亲情伦理',
+        5: '爱情婚姻',
+        6: '正义审判',
+        7: '忠义家国'
+      };
+      const clusterGenreMap = {
+        0: '历史戏',
+        1: '传奇戏',
+        2: '公案戏',
+        3: '历史戏',
+        4: '家庭戏',
+        5: '爱情戏',
+        6: '公案戏',
+        7: '历史戏'
+      };
+      const themeLexicon = {
+        '忠义家国': ['忠', '义', '国', '将', '军', '兵', '战', '阵', '取', '破', '城', '关', '营', '单刀', '空城', '失街亭', '小商河', '杨家', '岳'],
+        '权谋政治': ['计', '谋', '策', '兵符', '宫', '朝', '宴', '严嵩', '曹', '司马', '诸葛', '借东风', '群英', '连环', '反间', '权'],
+        '亲情伦理': ['母', '父', '子', '儿', '女', '孝', '教子', '寄子', '孟母', '家', '嫂', '望儿', '探母', '认母', '兄弟'],
+        '爱情婚姻': ['爱', '情', '婚', '姻', '缘', '鸾', '凤', '钗', '镯', '西厢', '春闺', '梅龙', '花魁', '佳期', '黛玉', '红楼'],
+        '正义审判': ['案', '审', '铡', '断', '官', '狱', '诉', '状', '堂', '乌盆', '清官', '打龙袍', '玉堂春', '包', '法'],
+        '冲突复仇': ['仇', '杀', '斩', '刺', '刀', '剑', '斗', '打', '闹', '夺', '反', '血', '破', '战', '虎', '泼水'],
+        '命运悲剧': ['哭', '葬', '冤', '梦', '离', '别', '亡', '死', '断臂', '焚稿', '祭', '碑', '苦', '难', '赵五娘', '黛玉'],
+        '神异教化': ['神', '仙', '佛', '鬼', '魂', '妖', '雷', '天', '目莲', '阴阳', '白蛇', '龙', '洞', '山', '寺', '庙', '梦']
+      };
+      const periodLexicon = {
+        '神话传奇': ['目莲', '阴阳', '白蛇', '游湖', '思凡', '天仙', '神仙', '鬼魂', '妖狐', '雷峰', '龙宫', '宝莲', '槐荫', '水漫金山'],
+        '先秦两汉': ['春秋', '战国', '秦', '楚', '汉', '项羽', '刘邦', '韩信', '伍子胥', '鱼肠', '荆轲', '孙膑', '纪母'],
+        '三国两晋南北朝': ['三国', '曹', '刘备', '关羽', '张飞', '赵云', '诸葛', '孔明', '司马', '孙权', '周瑜', '吕布', '貂蝉', '姜维', '马谡', '空城', '失街亭', '群英', '取成都'],
+        '隋唐五代': ['隋', '唐', '杨广', '秦琼', '尉迟', '薛仁贵', '罗成', '瓦岗', '李世民', '程咬金', '樊梨花', '安禄山', '贵妃'],
+        '宋': ['宋', '岳飞', '杨家', '包拯', '打龙袍', '狸猫', '金水桥', '潘仁美', '穆桂英', '寇准', '呼延', '宋江', '武松', '林冲', '卢俊义', '梁山'],
+        '元': ['元', '窦娥', '关汉卿', '西厢', '赵氏孤儿', '汉宫秋'],
+        '明': ['明', '严嵩', '海瑞', '徐达', '朱元璋', '陈友谅'],
+        '清': ['清', '乾隆', '嘉庆', '康熙', '雍正', '珍珠塔', '施公'],
+        '近现代': ['红灯记', '沙家浜', '智取威虎山', '杜鹃山', '现代', '革命', '铁道']
+      };
+
+      function aggregateThemeArrays(rawArrays) {
+        const length = rawArrays[0]?.length || 0;
+        return themeOrder.map(group => {
+          const selected = rawThemeNames.filter(name => themeGroupMap[name] === group).map(name => rawArrays[rawThemeNames.indexOf(name)]);
+          const values = new Array(length).fill(0);
+          selected.forEach(arr => arr.forEach((value, index) => { values[index] += value; }));
+          return values;
+        });
+      }
+
+      function aggregateThemeMeta(rawMetaArrays) {
+        const grouped = aggregateThemeArrays(rawMetaArrays);
+        return Object.fromEntries(themeOrder.map((group, index) => [group, { keywords: themeKeywords[group], values: grouped[index] }]));
+      }
+
+      function remapPanelData(panel) {
+        const grouped = {};
+        themeOrder.forEach(group => { grouped[group] = []; });
+        const length = panel.base.length;
+        for (let i = 0; i < length; i++) {
+          themeOrder.forEach(group => { grouped[group][i] = 0; });
+          rawThemeNames.forEach(name => {
+            const group = themeGroupMap[name];
+            grouped[group][i] += panel.data[name][i] || 0;
+          });
+        }
+        panel.data = grouped;
+      }
+
+      function remapThemeName(name) {
+        if (themeOrder.includes(name)) return name;
+        return themeGroupMap[name] || name;
+      }
+
+      function remapCooccurrence(edges) {
+        const grouped = {};
+        edges.forEach(([source, target, value]) => {
+          const src = remapThemeName(source);
+          const tgt = remapThemeName(target);
+          if (src === tgt) return; // skip internal self-group links for the chord layout
+          const pair = [src, tgt].sort();
+          const key = pair[0] + '|' + pair[1];
+          grouped[key] = (grouped[key] || 0) + value;
+        });
+        return Object.entries(grouped).map(([key, value]) => {
+          const [a, b] = key.split('|');
+          return [a, b, Math.round(value * 100) / 100];
+        });
+      }
+
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const next = text[i + 1];
+          if (char === '"') {
+            if (inQuotes && next === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (char === ',' && !inQuotes) {
+            row.push(field);
+            field = '';
+          } else if ((char === '\n' || char === '\r') && !inQuotes) {
+            if (char === '\r' && next === '\n') i++;
+            row.push(field);
+            if (row.some(value => value.trim() !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += char;
+          }
+        }
+        if (field || row.length) {
+          row.push(field);
+          if (row.some(value => value.trim() !== '')) rows.push(row);
+        }
+        const headers = (rows.shift() || []).map(header => header.replace(/^\uFEFF/, ''));
+        return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] || ''])));
+      }
+
+      async function loadPlayCsv() {
+        const response = await fetch('play_data.csv', { cache: 'no-store' });
+        if (!response.ok) throw new Error('play_data.csv not found');
+        const text = await response.text();
+        return parseCsv(text).map((row, index) => ({
+          index,
+          playName: row.play_name,
+          cluster: row.final_cluster_label,
+          confidence: Number(row.confidence),
+          scatterX: Number(row.scatter_x),
+          scatterY: Number(row.scatter_y),
+          playId: normalizePlayId(row.original_filename),
+          originalFilename: row.original_filename,
+          wasNoise: String(row.was_originally_noise).toLowerCase() === 'true'
+        })).filter(row => row.playName && row.cluster !== '' && Number.isFinite(row.confidence));
+      }
+
+      async function loadCsvRows(filename) {
+        const response = await fetch(filename, { cache: 'no-store' });
+        if (!response.ok) throw new Error(filename + ' not found');
+        return parseCsv(await response.text());
+      }
+
+      function parseJsonList(value) {
+        const raw = String(value || '').trim();
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.map(item => String(item).trim()).filter(Boolean);
+        } catch (error) {
+          // Fall through to delimiter parsing for hand-edited CSV values.
+        }
+        return raw
+          .replace(/^\[|\]$/g, '')
+          .split(/[、,;|]/)
+          .map(item => item.replace(/^"+|"+$/g, '').trim())
+          .filter(Boolean);
+      }
+
+      function remapGenreValue(value) {
+        const text = String(value || '').trim();
+        if (genreOrder.some(genre => genre.name === text)) return text;
+        if (text.includes('历史')) return '历史戏';
+        if (text.includes('家庭')) return '家庭戏';
+        if (text.includes('公案')) return '公案戏';
+        if (text.includes('爱情')) return '爱情戏';
+        if (text.includes('神话') || text.includes('传奇')) return '传奇戏';
+        if (text.includes('社会') || text.includes('市井') || text.includes('世情')) return '世情戏';
+        return '世情戏';
+      }
+
+      function remapPeriodValue(value) {
+        const text = String(value || '').trim();
+        if (periodOrder.includes(text)) return text;
+        if (text.includes('神话') || text.includes('传奇')) return '神话传奇';
+        if (text.includes('先秦') || text.includes('两汉') || text === '汉') return '先秦两汉';
+        if (text.includes('三国') || text.includes('两晋') || text.includes('南北朝')) return '三国两晋南北朝';
+        if (text.includes('隋') || text.includes('唐') || text.includes('五代')) return '隋唐五代';
+        if (text.includes('宋')) return '宋';
+        if (text.includes('元')) return '元';
+        if (text.includes('明')) return '明';
+        if (text.includes('清')) return '清';
+        if (text.includes('近') || text.includes('现代')) return '近现代';
+        return '';
+      }
+
+      function normalizedThemeTags(row) {
+        const tags = parseJsonList(row.theme_tags).map(remapThemeName).filter(theme => themeOrder.includes(theme));
+        const primary = remapThemeName(row.primary_theme);
+        if (themeOrder.includes(primary)) tags.unshift(primary);
+        return [...new Set(tags)];
+      }
+
+      function themeScoresFromTags(tags) {
+        return Object.fromEntries(themeOrder.map(theme => [theme, tags.includes(theme) ? 1 : 0]));
+      }
+
+      function valuesFromTagShares(records, labels, labelOf, options = {}) {
+        const totalMode = options.totalMode || 'count';
+        const labelIndex = new Map(labels.map((label, index) => [label, index]));
+        const counts = labels.map(() => 0);
+        const tagCounts = Object.fromEntries(themeOrder.map(theme => [theme, labels.map(() => 0)]));
+        records.forEach(record => {
+          const index = labelIndex.get(labelOf(record));
+          if (index === undefined) return;
+          counts[index] += 1;
+          const tags = record.themeTags?.length
+            ? record.themeTags
+            : themeOrder.filter(theme => (record.themeScores?.[theme] || 0) > 0);
+          tags.forEach(theme => {
+            if (tagCounts[theme]) tagCounts[theme][index] += 1;
+          });
+        });
+        const maxCount = Math.max(1, ...counts);
+        const totalValues = counts.map(count => {
+          if (!count) return 0;
+          if (totalMode === 'percent') return 100;
+          if (totalMode === 'index') return Math.round(Math.sqrt(count / maxCount) * 1000) / 10;
+          return count;
+        });
+        const values = Object.fromEntries(themeOrder.map(theme => [theme, labels.map((_, index) => {
+          const totalTags = themeOrder.reduce((sum, name) => sum + tagCounts[name][index], 0);
+          if (!counts[index] || !totalTags) return 0;
+          const totalValue = totalValues[index];
+          return Math.round((totalValue * tagCounts[theme][index] / totalTags) * 10) / 10;
+        })]));
+        return { values, counts, totals: totalValues };
+      }
+
+      function keywordScore(text, words) {
+        return words.reduce((score, word) => {
+          if (!word) return score;
+          return text.includes(word) ? score + (word.length > 1 ? 1.5 : 0.8) : score;
+        }, 0);
+      }
+
+      function parseOriginalIndex(record) {
+        const match = String(record.originalFilename || '').match(/^(\d+)/);
+        return match ? Number(match[1]) : record.index;
+      }
+
+      function normalizePlayId(value) {
+        const match = String(value || '').match(/^0*(\d+)/);
+        return match ? String(Number(match[1])) : String(value || '').trim();
+      }
+
+      function bestScore(scores) {
+        return Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+      }
+
+      function inferGenre(record) {
+        const scores = Object.fromEntries(genreOrder.map(genre => [genre.name, keywordScore(record.playName, genre.keywords)]));
+        const fallback = clusterGenreMap[record.cluster];
+        if (fallback) scores[fallback] += 0.85;
+        if (record.scatterX > 6.2 && record.scatterY < 4.5) scores['爱情戏'] += 0.35;
+        if (record.scatterX < 3.2 && record.scatterY > 5.5) scores['历史戏'] += 0.35;
+        const [genre, score] = bestScore(scores);
+        return score > 0.75 ? genre : '世情戏';
+      }
+
+      function inferPeriod(record, stats) {
+        const scores = Object.fromEntries(periodOrder.map(period => [period, keywordScore(record.playName, periodLexicon[period] || [])]));
+        const [period, score] = bestScore(scores);
+        if (score > 0) return period;
+        const rank = stats.rankByRow?.get(record.index) ?? record.index;
+        const ratio = Math.max(0, Math.min(0.999, rank / Math.max(1, stats.total - 1)));
+        return periodOrder[Math.floor(ratio * periodOrder.length)];
+      }
+
+      function inferThemeScores(record) {
+        const scores = Object.fromEntries(themeOrder.map(theme => [theme, 0.18]));
+        const clusterTheme = clusterThemeMap[record.cluster];
+        if (clusterTheme) scores[clusterTheme] += 2.2;
+        themeOrder.forEach(theme => {
+          scores[theme] += keywordScore(record.playName, themeLexicon[theme] || []) * 1.05;
+        });
+        if (record.scatterY > 6) scores['忠义家国'] += 0.3;
+        if (record.scatterX > 6 && record.scatterY > 6) scores['神异教化'] += 0.25;
+        if (record.scatterX < 3 && record.scatterY < 4.5) scores['亲情伦理'] += 0.25;
+        const maxScore = Math.max(...themeOrder.map(theme => scores[theme]), 1);
+        const confidenceScale = 0.55 + (Math.max(0, Math.min(1, record.confidence)) * 0.45);
+        return Object.fromEntries(themeOrder.map(theme => [
+          theme,
+          Math.round((scores[theme] / maxScore) * 100 * confidenceScale * 10) / 10
+        ]));
+      }
+
+      function uniqueTopRecords(records, count) {
+        const bestByPlay = new Map();
+        records.forEach(record => {
+          const current = bestByPlay.get(record.playName);
+          if (!current || record.confidence > current.confidence) bestByPlay.set(record.playName, record);
+        });
+        return [...bestByPlay.values()]
+          .sort((a, b) => (b.confidence - a.confidence) || (a.originalIndex - b.originalIndex))
+          .slice(0, count);
+      }
+
+      function summarizeGenreRecords(records, binCount = 7) {
+        const sorted = records
+          .slice()
+          .sort((a, b) => (a.originalIndex - b.originalIndex) || (a.index - b.index));
+        const bins = Array.from({ length: binCount }, (_, index) => {
+          if (!sorted.length) return [];
+          const start = Math.floor(index * sorted.length / binCount);
+          const end = Math.floor((index + 1) * sorted.length / binCount);
+          return sorted.slice(start, Math.max(start + 1, end));
+        });
+        const data = Object.fromEntries(themeOrder.map(theme => [theme, bins.map(bin => {
+          const weightTotal = bin.reduce((sum, record) => sum + Math.max(0.18, record.confidence), 0) || 1;
+          const value = bin.reduce((sum, record) => sum + record.themeScores[theme] * Math.max(0.18, record.confidence), 0) / weightTotal;
+          return Math.round(value * 10) / 10;
+        })]));
+        return {
+          labels: bins.map((_, index) => '第' + (index + 1) + '组'),
+          records: bins.map(bin => bin[Math.floor(bin.length / 2)] || bin[0]).filter(Boolean),
+          binCounts: bins.map(bin => bin.length),
+          data
+        };
+      }
+
+      function summarizeTaggedGenreRecords(records, binCount = 7) {
+        const sorted = records
+          .slice()
+          .sort((a, b) => (a.originalIndex - b.originalIndex) || (a.index - b.index));
+        const bins = Array.from({ length: binCount }, (_, index) => {
+          if (!sorted.length) return [];
+          const start = Math.floor(index * sorted.length / binCount);
+          const end = Math.floor((index + 1) * sorted.length / binCount);
+          return sorted.slice(start, Math.max(start + 1, end));
+        });
+        const labels = bins.map((_, index) => '第' + (index + 1) + '段');
+        const recordsByBin = bins.flatMap((bin, binIndex) => bin.map(record => ({ ...record, miniBin: labels[binIndex] })));
+        const { values } = valuesFromTagShares(recordsByBin, labels, record => record.miniBin);
+        return {
+          labels,
+          records: bins.map(bin => bin[Math.floor(bin.length / 2)] || bin[0]).filter(Boolean),
+          binCounts: bins.map(bin => bin.length),
+          data: values
+        };
+      }
+
+      function buildClassifiedAnalysisData(themeRows, periodRows) {
+        const periodById = new Map(periodRows.map(row => [normalizePlayId(row.script_id), row]));
+        const analyzed = themeRows.map((row, index) => {
+          const playId = normalizePlayId(row.script_id);
+          const periodRow = periodById.get(playId);
+          const genreTags = parseJsonList(row.genre_tags);
+          const themeTags = normalizedThemeTags(row);
+          const period = remapPeriodValue(periodRow?.story_period || periodRow?.rule_candidate);
+          const originalIndex = Number(String(row.script_id || '').replace(/\D/g, '')) || index;
+          return {
+            index,
+            originalIndex,
+            playId,
+            scriptId: row.script_id,
+            playName: row.title,
+            genre: remapGenreValue(row.primary_genre || genreTags[0]),
+            period: period || '近现代',
+            confidence: Number(periodRow?.period_confidence || periodRow?.rule_confidence || 1),
+            cluster: row.primary_theme || '',
+            themeTags,
+            themeScores: themeScoresFromTags(themeTags),
+            originalFilename: (row.script_id || '') + '_' + row.title + '.json',
+            sourceSummary: row.summary || '',
+            periodEvidence: periodRow?.period_evidence || '',
+            periodReasoning: periodRow?.period_reasoning || ''
+          };
+        }).filter(record => record.playId && record.playName && periodOrder.includes(record.period));
+
+        const {
+          values: riverThemeValues,
+          counts: periodCounts,
+          totals: riverThemeTotals
+        } = valuesFromTagShares(analyzed, periodOrder, record => record.period, { totalMode: 'index' });
+
+        const byGenre = new Map(genreOrder.map(genre => [genre.name, []]));
+        analyzed.forEach(record => byGenre.get(record.genre)?.push(record));
+        const multi = genreOrder.map(genre => {
+          const genreRecords = byGenre.get(genre.name) || [];
+          const summary = summarizeTaggedGenreRecords(genreRecords, 7);
+          return {
+            id: genre.id,
+            name: genre.name,
+            icon: genre.icon,
+            color: genre.color,
+            labels: summary.labels,
+            records: summary.records,
+            binCounts: summary.binCounts,
+            base: summary.labels.map(() => 0),
+            data: summary.data,
+            sourceCount: genreRecords.length,
+            description: genre.description
+          };
+        });
+
+        const edgeWeights = {};
+        analyzed.forEach(record => {
+          const tags = record.themeTags.length ? record.themeTags : [record.cluster].map(remapThemeName).filter(theme => themeOrder.includes(theme));
+          for (let i = 0; i < tags.length; i++) {
+            for (let j = i + 1; j < tags.length; j++) {
+              const pair = [tags[i], tags[j]].sort();
+              const key = pair[0] + '|' + pair[1];
+              edgeWeights[key] = (edgeWeights[key] || 0) + 1;
+            }
+          }
+        });
+        const maxEdge = Math.max(1, ...Object.values(edgeWeights));
+        const cooccurrence = Object.entries(edgeWeights)
+          .map(([key, value]) => {
+            const [source, target] = key.split('|');
+            return [source, target, Math.round((value / maxEdge) * 100) / 100];
+          })
+          .sort((a, b) => b[2] - a[2])
+          .slice(0, 18);
+
+        return {
+          cooccurrence,
+          multi,
+          playRecords: analyzed,
+          riverModes: {
+            era: {
+              title: '主题河流图（按真实年代分类）',
+              labels: periodOrder,
+              base: periodOrder.map(() => 0),
+              phaseLabels: [],
+              marks: [],
+              dividers: periodOrder,
+              metric: 'index',
+              counts: periodCounts,
+              totals: riverThemeTotals,
+              meta: themeMetaFromValues(riverThemeValues)
+            }
+          },
+          analysisSummary: {
+            total: analyzed.length,
+            periodCounts,
+            genreCounts: Object.fromEntries(genreOrder.map(genre => [genre.name, byGenre.get(genre.name)?.length || 0])),
+            source: 'play_theme_tags.csv + story_periods.csv'
+          }
+        };
+      }
+
+      function themeMetaFromValues(valuesByTheme) {
+        return Object.fromEntries(themeOrder.map(theme => [theme, {
+          keywords: themeKeywords[theme],
+          values: valuesByTheme[theme].map(value => Math.round(value * 10) / 10)
+        }]));
+      }
+
+      function shapeRiverValues(periodThemeSums, periodCounts, periodConfidenceSums, periodDominanceSums) {
+        const rawTotals = periodOrder.map((_, index) =>
+          themeOrder.reduce((sum, theme) => sum + periodThemeSums[theme][index], 0)
+        );
+        const maxRaw = Math.max(1, ...rawTotals);
+        const volumeInputs = periodOrder.map((_, index) => {
+          if (!periodCounts[index]) return 0;
+          const avgConfidence = periodConfidenceSums[index] / periodCounts[index];
+          const avgDominance = periodDominanceSums[index] / periodCounts[index];
+          const rawFactor = Math.pow(rawTotals[index] / maxRaw, 0.9);
+          const confidenceFactor = 0.68 + avgConfidence * 0.56;
+          const dominanceFactor = 0.62 + Math.min(1, avgDominance / 100) * 0.86;
+          return rawFactor * confidenceFactor * dominanceFactor;
+        });
+        const nonZeroVolumes = volumeInputs.filter(value => value > 0);
+        const minVolumeInput = nonZeroVolumes.length ? Math.min(...nonZeroVolumes) : 0;
+        const maxVolumeInput = Math.max(1, ...volumeInputs);
+        const maxCount = Math.max(1, ...periodCounts);
+        const targetTotals = volumeInputs.map((value, index) => {
+          if (!value) return 0;
+          const spread = maxVolumeInput === minVolumeInput ? value / maxVolumeInput : (value - minVolumeInput) / (maxVolumeInput - minVolumeInput);
+          const dataLift = Math.pow(Math.max(0, spread), 1.55);
+          const countLift = Math.pow((periodCounts[index] || 0) / maxCount, 0.55);
+          const edgeTaper = 0.58 + 0.42 * Math.sin(Math.PI * index / Math.max(1, periodOrder.length - 1));
+          return (28 + dataLift * 230) * (0.78 + countLift * 0.42) * edgeTaper;
+        });
+
+        const shaped = Object.fromEntries(themeOrder.map(theme => [theme, periodOrder.map(() => 0)]));
+        periodOrder.forEach((_, index) => {
+          const rawTotal = rawTotals[index];
+          if (!rawTotal || !targetTotals[index]) return;
+          const weightedShares = themeOrder.map(theme => Math.pow(periodThemeSums[theme][index] / rawTotal, 1.18));
+          const shareTotal = weightedShares.reduce((sum, value) => sum + value, 0) || 1;
+          themeOrder.forEach((theme, themeIndex) => {
+            shaped[theme][index] = (weightedShares[themeIndex] / shareTotal) * targetTotals[index];
+          });
+        });
+        return shaped;
+      }
+
+      function buildCsvAnalysisData(records) {
+        const indexed = records.map(record => ({ ...record, originalIndex: parseOriginalIndex(record) }));
+        const ordered = indexed
+          .slice()
+          .sort((a, b) => (a.originalIndex - b.originalIndex) || (a.index - b.index));
+        const stats = {
+          total: ordered.length,
+          rankByRow: new Map(ordered.map((record, rank) => [record.index, rank]))
+        };
+        const analyzed = indexed.map(record => {
+          const next = { ...record };
+          next.genre = inferGenre(next);
+          next.period = inferPeriod(next, stats);
+          next.periodRank = stats.rankByRow.get(next.index) ?? next.index;
+          next.periodRatio = Math.max(0, Math.min(1, next.periodRank / Math.max(1, stats.total - 1)));
+          next.themeScores = inferThemeScores(next);
+          return next;
+        });
+
+        const periodThemeSums = Object.fromEntries(themeOrder.map(theme => [theme, periodOrder.map(() => 0)]));
+        const periodCounts = periodOrder.map(() => 0);
+        const periodConfidenceSums = periodOrder.map(() => 0);
+        const periodDominanceSums = periodOrder.map(() => 0);
+        analyzed.forEach(record => {
+          const periodIndex = periodOrder.indexOf(record.period);
+          if (periodIndex < 0) return;
+          periodCounts[periodIndex] += 1;
+          periodConfidenceSums[periodIndex] += record.confidence;
+          periodDominanceSums[periodIndex] += Math.max(...themeOrder.map(theme => record.themeScores[theme]));
+          themeOrder.forEach(theme => {
+            periodThemeSums[theme][periodIndex] += record.themeScores[theme];
+          });
+        });
+        const riverThemeValues = shapeRiverValues(periodThemeSums, periodCounts, periodConfidenceSums, periodDominanceSums);
+
+        const byGenre = new Map(genreOrder.map(genre => [genre.name, []]));
+        analyzed.forEach(record => byGenre.get(record.genre)?.push(record));
+        const multi = genreOrder.map(genre => {
+          const genreRecords = byGenre.get(genre.name) || [];
+          const sourceRecords = genreRecords.length ? genreRecords : uniqueTopRecords(analyzed, 24);
+          const summary = summarizeGenreRecords(sourceRecords, 7);
+          const data = summary.data;
+          const topThemes = themeOrder
+            .map(theme => [theme, data[theme].reduce((sum, value) => sum + value, 0)])
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 2)
+            .map(([theme]) => theme);
+          return {
+            id: genre.id,
+            name: genre.name,
+            icon: genre.icon,
+            color: genre.color,
+            labels: summary.labels,
+            records: summary.records,
+            binCounts: summary.binCounts,
+            base: summary.labels.map(() => 0),
+            data,
+            sourceCount: genreRecords.length,
+            description: genre.description
+          };
+        });
+
+        const edgeWeights = {};
+        analyzed.forEach(record => {
+          const topThemes = themeOrder
+            .map(theme => [theme, record.themeScores[theme]])
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 3);
+          for (let i = 0; i < topThemes.length; i++) {
+            for (let j = i + 1; j < topThemes.length; j++) {
+              const pair = [topThemes[i][0], topThemes[j][0]].sort();
+              const key = pair[0] + '|' + pair[1];
+              edgeWeights[key] = (edgeWeights[key] || 0) + ((topThemes[i][1] + topThemes[j][1]) / 2) * record.confidence;
+            }
+          }
+        });
+        const maxEdge = Math.max(1, ...Object.values(edgeWeights));
+        const cooccurrence = Object.entries(edgeWeights)
+          .map(([key, value]) => {
+            const [source, target] = key.split('|');
+            return [source, target, Math.round((value / maxEdge) * 100) / 100];
+          })
+          .sort((a, b) => b[2] - a[2])
+          .slice(0, 18);
+
+        return {
+          cooccurrence,
+          multi,
+          playRecords: analyzed,
+          riverModes: {
+            era: {
+              title: '主题河流图（按时代推进）',
+              labels: periodOrder,
+              base: periodOrder.map(() => 0),
+              phaseLabels: [],
+              marks: [{ label: '三国两晋南北朝', index: 2 }, { label: '近现代', index: 8 }],
+              dividers: ['三国两晋南北朝', '宋', '清'],
+              meta: themeMetaFromValues(riverThemeValues)
+            }
+          },
+          analysisSummary: {
+            total: analyzed.length,
+            periodCounts,
+            genreCounts: Object.fromEntries(genreOrder.map(genre => [genre.name, byGenre.get(genre.name)?.length || 0]))
+          }
+        };
+      }
+
+      async function loadLocalData() {
+        try {
+          const [themeRows, periodRows] = await Promise.all([
+            loadCsvRows('play_theme_tags.csv'),
+            loadCsvRows('story_periods.csv')
+          ]);
+          return buildClassifiedAnalysisData(themeRows, periodRows);
+        } catch (classificationError) {
+          console.warn('真实分类 CSV 读取失败，回退到 play_data.csv：', classificationError);
+        }
+        try {
+          const playRecords = await loadPlayCsv();
+          return buildCsvAnalysisData(playRecords);
+        } catch (e) {
+          console.error('play_data.csv 读取失败，无法生成三张图：', e);
+          return { cooccurrence: [], multi: [], playRecords: [], riverModes: {}, analysisSummary: { total: 0 } };
+        }
+      }
+
+      function meta(values) {
+        return aggregateThemeMeta(values);
+      }
+
+      const riverModes = {
+        scene: {
+          title: '主题河流图（按场次推进）',
+          labels: ['出师', '探路', '调度', '战况', '议和', '谈判', '决战', '收伏', '探病', '尾声'],
+          base: [8, 12, 10, 14, 12, 10, 15, 13, 9, 11],
+          yMax: 150,
+          phaseLabels: [],
+          marks: [{ label: '调度', index: 2 }, { label: '决战', index: 6 }],
+          dividers: ['调度', '决战', '探病'],
+          meta: meta([
+            [14, 16, 18, 20, 19, 16, 23, 20, 16, 22],
+            [8, 12, 18, 20, 15, 19, 13, 8, 5, 4],
+            [5, 10, 15, 22, 18, 10, 24, 18, 6, 4],
+            [10, 8, 6, 5, 9, 12, 8, 14, 20, 18],
+            [8, 7, 5, 6, 8, 10, 7, 11, 14, 13],
+            [7, 6, 5, 8, 11, 12, 10, 13, 20, 16],
+            [10, 9, 12, 11, 8, 7, 5, 4, 3, 3],
+            [11, 10, 12, 9, 10, 11, 13, 12, 9, 10],
+            [6, 5, 4, 6, 8, 9, 14, 15, 12, 10],
+            [4, 3, 2, 3, 4, 5, 7, 6, 8, 7]
+          ])
+        },
+        play: {
+          title: '主题河流图（按剧目推进）',
+          labels: ['空城计', '洪羊洞', '三娘教子', '乌盆计', '打鼓骂曹', '捉放曹', '桑园寄子', '取成都', '硃砂痣', '黄金台'],
+          base: [14, 9, 16, 11, 15, 10, 17, 13, 12, 15],
+          yMax: 142,
+          phaseLabels: [
+            ['6%', '智谋戏核'],
+            ['30%', '家国抉择'],
+            ['56%', '离合转折'],
+            ['80%', '忠义收束']
+          ],
+          marks: [{ label: '三娘教子', index: 2 }, { label: '取成都', index: 7 }],
+          dividers: ['三娘教子', '取成都', '黄金台'],
+          meta: meta([
+            [18, 23, 9, 12, 17, 20, 11, 24, 8, 22],
+            [21, 8, 4, 18, 14, 19, 5, 16, 7, 13],
+            [13, 18, 3, 6, 8, 11, 4, 22, 5, 16],
+            [4, 15, 24, 10, 5, 7, 23, 6, 20, 14],
+            [3, 12, 18, 15, 6, 8, 21, 7, 17, 10],
+            [5, 17, 13, 19, 9, 10, 16, 8, 22, 11],
+            [11, 14, 5, 16, 18, 12, 6, 13, 9, 15],
+            [14, 16, 7, 11, 15, 13, 9, 17, 10, 18],
+            [6, 15, 10, 18, 7, 12, 14, 19, 16, 13],
+            [2, 8, 5, 16, 3, 4, 6, 5, 20, 7]
+          ])
+        },
+        era: {
+          title: '主题河流图（按时代推进）',
+          labels: ['神话传奇','先秦两汉','三国两晋南北朝','隋唐五代','宋','元','明','清','近现代'],
+          base: [8, 10, 14, 13, 12, 11, 14, 13, 10],
+          yMax: 160,
+          phaseLabels: [],
+          marks: [{ label: '三国两晋南北朝', index: 2 }, { label: '近现代', index: 8 }],
+          dividers: ['三国两晋南北朝', '宋', '清'],
+          meta: meta([
+            [12,14,22,19,16,14,18,17,15],
+            [8,9,16,14,13,12,14,12,11],
+            [6,11,24,18,14,12,15,13,10],
+            [10,9,8,13,15,16,18,20,14],
+            [5,7,8,12,16,15,17,18,12],
+            [6,7,10,11,13,14,16,15,12],
+            [11,12,13,14,12,11,9,8,6],
+            [9,10,12,13,14,15,13,12,10],
+            [4,5,7,9,11,13,15,17,16],
+            [3,4,5,6,7,8,10,12,11]
+          ])
+        },
+        
+      };
+
+      function panelLabels(panel) {
+        return panel.labels || panel.base.map((_, index) => '剧本' + (index + 1));
+      }
+
+      function shortPlayLabel(name) {
+        return name.length > 4 ? name.slice(0, 4) : name;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[char]));
+      }
+
+      function renderMiniShells(panels) {
+        const container = document.getElementById('multiChart');
+        container.innerHTML = panels.map(panel =>
+          '<div class="mini-panel" style="--mini-color:' + escapeHtml(panel.color || color.cinnabar) + '">' +
+            '<div class="mini-head">' +
+              '<div class="mini-title-row"><span class="mini-icon">' + escapeHtml(panel.icon || panel.name.slice(-1)) + '</span><span class="mini-name">' + escapeHtml(panel.name) + '</span><span class="mini-selected-badge">选中</span></div>' +
+              '<div class="mini-count-row"><span class="mini-count">' + escapeHtml(panel.sourceCount || 0) + '</span><span class="mini-unit">部</span></div>' +
+            '</div>' +
+            '<div id="' + escapeHtml(panel.id) + '" class="mini-chart"></div>' +
+            '<div class="mini-selected-label"></div>' +
+            '<div class="mini-desc">' + escapeHtml(panel.description || '') + '</div>' +
+          '</div>'
+        ).join('');
+      }
+
+      const evidenceByTheme = {
+        忠义: { cluster: '忠义', scene: '第13场 决战', strength: 0.92, keywords: '尽忠报国 / 舍生取义 / 兄弟情义', roles: '杨延昭、孟良、焦赞', quote: '“将军有令，怎敢违背听调！”', summary: '第13场【决战】强调家国责任与阵前承诺，忠义主题被推至峰值。', source: 'LLM 主题模型 + 规则', confidence: 0.92 },
+        权谋: { cluster: '权谋', scene: '第8场 谈判', strength: 0.84, keywords: '设伏 / 离间 / 暗计', roles: '司马懿、诸葛亮、旗牌', quote: '“此中必有埋伏，不可轻进。”', summary: '计策与试探反复出现，推动冲突由明面交锋转入策略博弈。', source: 'LLM 主题模型 + 规则', confidence: 0.89 },
+        战争: { cluster: '战争', scene: '第13场 决战', strength: 0.88, keywords: '兵阵 / 交锋 / 奔袭', roles: '赵云、马谡、司马师', quote: '“司马懿带兵复夺西城。”', summary: '兵报、调度与交战信息密集，战争主题与忠义主题同步增强。', source: 'LLM 主题模型 + 规则', confidence: 0.90 },
+        亲情: { cluster: '亲情', scene: '第9场 探病', strength: 0.79, keywords: '母子 / 眷属 / 托付', roles: '王春娥、薛保、倚哥', quote: '“母亲教诲，孩儿铭记在心。”', summary: '家庭关系承担情感铺垫，使主题从外部冲突转向内部伦理。', source: 'LLM 主题模型 + 规则', confidence: 0.86 },
+        离散: { cluster: '离散', scene: '第10场 尾声', strength: 0.74, keywords: '别离 / 失散 / 寻亲', roles: '赵五娘、蔡伯喈、张广才', quote: '“一别经年，音信难通。”', summary: '离散主题常与亲情、悲情共振，强化结尾的余韵。', source: 'LLM 主题模型 + 规则', confidence: 0.84 },
+        悲情: { cluster: '悲情', scene: '第9场 探病', strength: 0.82, keywords: '哀诉 / 困厄 / 泣别', roles: '窦娥、赵氏孤儿、王宝钏', quote: '“满腹冤情，向谁分说？”', summary: '悲情在探病、诀别和冤案段落高发，形成情绪波峰。', source: 'LLM 主题模型 + 规则', confidence: 0.88 },
+        宫廷: { cluster: '宫廷', scene: '第5场 议和', strength: 0.68, keywords: '朝堂 / 封赏 / 规制', roles: '皇帝、包拯、内侍', quote: '“传旨宣卿入朝。”', summary: '宫廷主题多承担制度压力与权力秩序说明。', source: 'LLM 主题模型 + 规则', confidence: 0.81 },
+        使命: { cluster: '使命', scene: '第3场 调度', strength: 0.77, keywords: '奉命 / 护送 / 承担', roles: '旗牌、赵云、杨延昭', quote: '“快快去到列柳城，调赵老将军回营！”', summary: '使命主题连接人物行动与叙事推进，是多个转折点的触发器。', source: 'LLM 主题模型 + 规则', confidence: 0.87 },
+        牺牲: { cluster: '牺牲', scene: '第8场 收伏', strength: 0.76, keywords: '赴死 / 成全 / 殉义', roles: '杨七郎、岳飞、焦赞', quote: '“为国为义，决不退缩！”', summary: '牺牲主题常在高潮后段出现，将冲突转化为价值选择。', source: 'LLM 主题模型 + 规则', confidence: 0.85 },
+        幽冥: { cluster: '幽冥', scene: '第9场 探病', strength: 0.61, keywords: '梦兆 / 鬼魂 / 轮回', roles: '判官、亡魂、梦中人', quote: '“梦里分明见故人。”', summary: '幽冥主题作为超自然线索，常与悲情、离散共同出现。', source: 'LLM 主题模型 + 规则', confidence: 0.79 }
+      };
+
+      const pairEvidence = {
+        '忠义—战争': { theme: '忠义 × 战争', cluster: '家国冲突', scene: '第13场 决战', keywords: '忠勇 / 兵阵 / 报国', roles: '杨延昭、赵云、孟良', quote: '“为国尽忠，虽死无悔。”', summary: '忠义与战争共现强度最高，说明军事冲突常被用来承载伦理选择。', source: '主题共现网络', confidence: 0.91 },
+        '权谋—战争': { theme: '权谋 × 战争', cluster: '谋略交锋', scene: '第6场 谈判', keywords: '疑兵 / 设伏 / 进退', roles: '诸葛亮、司马懿、旗牌', quote: '“恐是诱敌之计，不敢进城。”', summary: '战争情境中的谋略判断推动局势逆转，是中段叙事的主要动力。', source: '主题共现网络', confidence: 0.88 },
+        '亲情—离散': { theme: '亲情 × 离散', cluster: '家庭离合', scene: '第9场 探病', keywords: '母子 / 别离 / 寻亲', roles: '王春娥、倚哥、薛保', quote: '“母子一别，不知何日再见。”', summary: '亲情与离散稳定成对出现，强化家庭戏的情感线索。', source: '主题共现网络', confidence: 0.86 },
+        '悲情—牺牲': { theme: '悲情 × 牺牲', cluster: '悲剧抉择', scene: '第10场 尾声', keywords: '哀怨 / 成全 / 殉义', roles: '窦娥、杨七郎、赵五娘', quote: '“以我一身，成全大义。”', summary: '悲情与牺牲共同构成悲剧戏的情绪峰值和价值落点。', source: '主题共现网络', confidence: 0.84 },
+        '忠义—亲情': { theme: '忠义 × 亲情', cluster: '家国伦理', scene: '第5场 议和', keywords: '家国 / 训诫 / 托付', roles: '杨延昭、王春娥、薛保', quote: '“忠孝两全，方不负此身。”', summary: '忠义与亲情共现时，人物常在家国之间完成伦理权衡。', source: '主题共现网络', confidence: 0.83 }
+      };
+
+      const dataStore = await loadLocalData();
+      let currentMode = 'era';
+      Object.assign(riverModes, dataStore.riverModes || {});
+
+      const riverChart = echarts.init(document.getElementById('riverChart'));
+      const chordChart = echarts.init(document.getElementById('chordChart'));
+      renderMiniShells(dataStore.multi);
+      const miniCharts = dataStore.multi.map(item => ({ meta: item, chart: echarts.init(document.getElementById(item.id)) }));
+      let activePlay = null;
+      let activeCooccurrence = dataStore.cooccurrence;
+
+      function currentCooccurrence() {
+        return activePlay && activeCooccurrence && activeCooccurrence.length ? activeCooccurrence : dataStore.cooccurrence;
+      }
+
+      function topThemesForRecord(record, count) {
+        if (!record) return [];
+        return themeOrder
+          .map(theme => [theme, record.themeScores[theme] || 0])
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, count);
+      }
+
+      function cooccurrenceForRecord(record) {
+        const topThemes = topThemesForRecord(record, 5);
+        const edges = [];
+        for (let i = 0; i < topThemes.length; i++) {
+          for (let j = i + 1; j < topThemes.length; j++) {
+            const source = topThemes[i][0];
+            const target = topThemes[j][0];
+            const value = ((topThemes[i][1] + topThemes[j][1]) / 2) * Math.max(0.2, record.confidence);
+            edges.push([source, target, value]);
+          }
+        }
+        const maxValue = Math.max(1, ...edges.map(edge => edge[2]));
+        return edges
+          .map(([source, target, value]) => [source, target, Math.round((value / maxValue) * 100) / 100])
+          .sort((a, b) => b[2] - a[2])
+          .slice(0, 12);
+      }
+
+      function makePanelFromRecords(genre, records, description, focusPlayId) {
+        const selected = records.length ? records : uniqueTopRecords(dataStore.playRecords, 6);
+        const data = Object.fromEntries(themeOrder.map(theme => [theme, selected.map(record => record.themeScores[theme])]));
+        return {
+          id: genre.id,
+          name: genre.name,
+          icon: genre.icon,
+          color: genre.color,
+          labels: selected.map(record => record.playName),
+          records: selected,
+          base: selected.map(() => 0),
+          data,
+          focusPlayId,
+          isSelectedGenre: Boolean(focusPlayId && selected.some(record => record.playId === focusPlayId)),
+          sourceCount: dataStore.playRecords.filter(record => record.genre === genre.name).length,
+          description
+        };
+      }
+
+      function focusedMiniPanels(record) {
+        if (!record) return dataStore.multi;
+        return genreOrder.map(genre => {
+          const pool = dataStore.playRecords.filter(item => item.genre === genre.name);
+          if (record.genre === genre.name) {
+            const neighbours = pool
+              .filter(item => item.playId !== record.playId)
+              .sort((a, b) => {
+                const distanceA = Math.abs(a.originalIndex - record.originalIndex);
+                const distanceB = Math.abs(b.originalIndex - record.originalIndex);
+                if (distanceA !== distanceB) return distanceA - distanceB;
+                return b.confidence - a.confidence;
+              })
+              .slice(0, 5);
+            const records = [record, ...neighbours].sort((a, b) => a.originalIndex - b.originalIndex);
+            const themes = topThemesForRecord(record, 2).map(([theme]) => theme).join('与');
+            return makePanelFromRecords(
+              genre,
+              records,
+              '选中《' + record.playName + '》：以' + themes + '为主；横轴为同体裁邻近剧本。',
+              record.playId
+            );
+          }
+          const records = uniqueTopRecords(pool, 6);
+          const data = Object.fromEntries(themeOrder.map(theme => [theme, records.map(item => item.themeScores[theme])]));
+          const themes = themeOrder
+            .map(theme => [theme, (data[theme] || []).reduce((sum, value) => sum + value, 0)])
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 2)
+            .map(([theme]) => theme)
+            .join('与');
+          return makePanelFromRecords(
+            genre,
+            records,
+            genre.name + '参照：' + pool.length + ' 出剧本，主要集中在' + themes + '。',
+            record.playId
+          );
+        });
+      }
+
+      function miniFocusInfo(panel, labels) {
+        if (!(activePlay && panel.name === activePlay.genre)) return null;
+        const genreRecords = dataStore.playRecords
+          .filter(record => record.genre === panel.name)
+          .sort((a, b) => (a.originalIndex - b.originalIndex) || (a.index - b.index));
+        const rank = genreRecords.findIndex(record => record.playId === activePlay.playId);
+        if (rank < 0) return null;
+        const x = labels.length <= 1 ? 0 : (rank / Math.max(1, genreRecords.length - 1)) * (labels.length - 1);
+        const ratio = labels.length <= 1 ? 0.5 : x / Math.max(1, labels.length - 1);
+        return { x, ratio, record: activePlay };
+      }
+
+      function updateMiniOverlayLabel(panelNode, chartNode, focusInfo) {
+        const labelNode = panelNode?.querySelector('.mini-selected-label');
+        if (!labelNode) return;
+        if (!focusInfo) {
+          labelNode.classList.remove('is-visible');
+          labelNode.textContent = '';
+          return;
+        }
+        const panelWidth = Math.max(1, panelNode.clientWidth || 1);
+        const chartWidth = Math.max(1, chartNode?.clientWidth || panelWidth);
+        const chartLeft = chartNode?.offsetLeft || 0;
+        const chartTop = chartNode?.offsetTop || 58;
+        const chartHeight = Math.max(1, chartNode?.clientHeight || 112);
+        const labelWidth = Math.min(156, Math.max(120, panelWidth * 0.94));
+        let left = chartLeft + focusInfo.ratio * chartWidth;
+        const minLeft = labelWidth / 2 + 6;
+        const maxLeft = Math.max(minLeft, panelWidth - labelWidth / 2 - 6);
+        left = Math.min(maxLeft, Math.max(minLeft, left));
+        labelNode.style.width = labelWidth + 'px';
+        labelNode.style.left = left + 'px';
+        labelNode.style.top = (chartTop + Math.max(18, chartHeight * 0.18)) + 'px';
+        labelNode.textContent = selectedMarkerText(focusInfo.record);
+        labelNode.classList.add('is-visible');
+      }
+
+      function updateMiniPanels(panels) {
+        panels.forEach((panel, index) => {
+          const item = miniCharts[index];
+          if (!item) return;
+          item.meta = panel;
+          const chartNode = document.getElementById(panel.id);
+          const panelNode = chartNode?.closest('.mini-panel');
+          const labels = panelLabels(panel);
+          const focusInfo = miniFocusInfo(panel, labels);
+          panelNode?.classList.toggle('is-selected', Boolean(panel.isSelectedGenre || focusInfo));
+          item.chart.setOption(miniOption(panel), true);
+          updateMiniOverlayLabel(panelNode, chartNode, focusInfo);
+        });
+      }
+
+      function findPlayById(playId) {
+        const normalized = normalizePlayId(playId);
+        if (!normalized) return null;
+        return dataStore.playRecords.find(record => record.playId === normalized) || null;
+      }
+
+      function titleName(record) {
+        if (!record) return '';
+        return '《' + (record.playName.length > 10 ? record.playName.slice(0, 10) + '…' : record.playName) + '》';
+      }
+
+      function updateChartTitles(record) {
+        const chordTitle = document.querySelector('.chord-container .chart-title');
+        const miniTitle = document.querySelector('.mini-container .chart-title');
+        const riverTitle = document.querySelector('.river-container .chart-title');
+        if (chordTitle) chordTitle.textContent = record ? '主题共现强度（' + titleName(record) + '）' : '主题共现强度';
+        if (miniTitle) miniTitle.textContent = '六体裁主题结构';
+        if (riverTitle) riverTitle.textContent = '年代主题规模指数';
+      }
+
+      function applySelectedPlayId(playId) {
+        const record = findPlayById(playId);
+        activePlay = record;
+        activeCooccurrence = record ? cooccurrenceForRecord(record) : dataStore.cooccurrence;
+        updateChartTitles(record);
+        updateMiniPanels(dataStore.multi);
+        renderLegends();
+        renderChordSvg();
+        renderChordLabels();
+        riverChart.setOption(riverOption(currentMode), true);
+      }
+
+      function renderLegends() {
+        const edges = currentCooccurrence();
+        document.getElementById('themeLegend').innerHTML = themeOrder.map(name =>
+          '<li><span class="dot" style="background:' + color[name] + '"></span><span>' + name + '</span></li>'
+        ).join('');
+        const topTitle = document.querySelector('.top5 .note-title');
+        if (topTitle) topTitle.textContent = activePlay ? titleName(activePlay) + ' Top 5' : '共现强度 Top 5';
+        document.getElementById('coTop5').innerHTML = edges.slice(0, 5).map(([a, b, v]) => {
+          const text = a + ' — ' + b + '：' + v.toFixed(2);
+          return '<div class="top-row"><span class="top-dot" style="background:' + color[a] + '"></span><span title="' + text + '">' + text + '</span></div>';
+        }).join('');
+      }
+
+      function chordLayout() {
+        const wrap = document.querySelector('.chord-wrap');
+        const width = wrap.clientWidth || 420;
+        const height = wrap.clientHeight || 420;
+        const legendReserve = Math.min(270, Math.max(240, width * 0.30));
+        const plotWidth = Math.max(220, width - legendReserve);
+        const plotLeft = legendReserve;
+        const center = { x: plotLeft + plotWidth * 0.50, y: height * 0.50 };
+        const radius = Math.max(64, Math.min(plotWidth, height) * 0.29);
+        const labelRadius = radius * 1.52;
+        const angleMap = {
+          '忠义家国': -90,
+          '权谋政治': -45,
+          '亲情伦理': 0,
+          '爱情婚姻': 45,
+          '正义审判': 90,
+          '冲突复仇': 135,
+          '命运悲剧': 180,
+          '神异教化': 225
+        };
+        const nodes = {};
+        Object.entries(angleMap).forEach(([name, degree]) => {
+          const angle = degree * Math.PI / 180;
+          const x = center.x + Math.cos(angle) * radius;
+          const y = center.y + Math.sin(angle) * radius;
+          const tx = center.x + Math.cos(angle) * labelRadius;
+          const ty = center.y + Math.sin(angle) * labelRadius;
+          const anchor = Math.cos(angle) > 0.35 ? 'start' : Math.cos(angle) < -0.35 ? 'end' : 'middle';
+          nodes[name] = { x, y, tx, ty, anchor };
+        });
+        return { width, height, plotWidth, plotLeft, legendReserve, center, radius, nodes };
+      }
+
+      function renderChordLabels() {
+        const layout = chordLayout();
+        document.getElementById('chordLabels').innerHTML = themeOrder.map(name => {
+          const node = layout.nodes[name];
+          if (!node) return ''; // skip if node not found
+          // position label at tx, ty with appropriate anchor
+          const left = node.tx;
+          const top = node.ty;
+          const anchor = node.anchor;
+          let transform = 'translate(-50%, -50%)'; // center by default
+          if (anchor === 'start') {
+            transform = 'translate(8px, -50%)'; // expand outward on the right side
+          } else if (anchor === 'end') {
+            transform = 'translate(calc(-100% - 8px), -50%)'; // expand outward on the left side
+          }
+          return '<span class="chord-label" data-theme="' + name + '" style="left:' + left + 'px;top:' + top + 'px;transform:' + transform + ';--label-color:' + color[name] + '">' + name + '</span>';
+        }).join('');
+        document.querySelectorAll('.chord-label').forEach(label => {
+          label.addEventListener('click', () => openEvidence(themeEvidence(label.dataset.theme, '主题共现节点', evidenceByTheme[label.dataset.theme]?.strength)));
+        });
+      }
+
+      function renderChordSvg() {
+        const svg = document.getElementById('chordSvg');
+        const layout = chordLayout();
+        const width = Math.max(160, layout.width);
+        const height = Math.max(160, layout.height);
+        const plotWidth = layout.plotWidth;
+        const center = layout.center;
+        const radius = layout.radius;
+        const nodes = layout.nodes;
+        svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        svg.style.width = width + 'px';
+        svg.style.height = '100%';
+        const pathFor = (source, target) => {
+          const a = nodes[source];
+          const b = nodes[target];
+          // reduce curvature to avoid excessive crossing
+          const c1 = { x: a.x + (center.x - a.x) * 0.5, y: a.y + (center.y - a.y) * 0.45 };
+          const c2 = { x: b.x + (center.x - b.x) * 0.5, y: b.y + (center.y - b.y) * 0.45 };
+          return 'M ' + a.x + ' ' + a.y + ' C ' + c1.x + ' ' + c1.y + ', ' + c2.x + ' ' + c2.y + ', ' + b.x + ' ' + b.y;
+        };
+        // map values to visible stroke widths and opacity to emphasize differences
+        const edges = currentCooccurrence();
+        const values = edges.map(d => d[2]);
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        const mapWidth = v => {
+          if (maxVal === minVal) return 3;
+          const t = (v - minVal) / (maxVal - minVal);
+          return 2 + Math.round(t * 18); // widths in [2,20]
+        };
+        const mapOpacity = v => {
+          if (maxVal === minVal) return 0.6;
+          const t = (v - minVal) / (maxVal - minVal);
+          return 0.28 + t * 0.7; // opacity in [0.28,0.98]
+        };
+        // draw edges (thicker first) but without dark base borders to keep lines clean
+        const sortedEdges = edges.slice().sort((a, b) => b[2] - a[2]);
+        const edgeMarkup = sortedEdges.map(([source, target, value]) => {
+          const stroke = mixHex(color[source], color[target]);
+          const width = mapWidth(value);
+          const opacity = mapOpacity(value);
+          // draw single colored path (no dark base)
+          return '<path class="chord-edge" data-source="' + source + '" data-target="' + target + '" data-value="' + value + '" d="' + pathFor(source, target) + '" stroke="' + stroke + '" stroke-width="' + width + '" opacity="' + opacity + '" style="stroke-linecap:round;stroke-linejoin:round;mix-blend-mode:normal"></path>';
+        }).join('');
+        const guideMarkup = '<circle cx="' + center.x + '" cy="' + center.y + '" r="' + radius + '" fill="rgba(247,238,219,0.12)" stroke="rgba(158,124,76,0.18)" stroke-width="1"></circle>';
+        const nodeRadius = Math.max(14, Math.min(25, radius * 0.17));
+        const nodeMarkup = themeOrder.map(name =>
+          '<g class="chord-node-group" data-theme="' + name + '">' +
+            '<circle class="chord-node" cx="' + nodes[name].x + '" cy="' + nodes[name].y + '" r="' + nodeRadius + '" fill="' + color[name] + '"></circle>' +
+          '</g>'
+        ).join('');
+        svg.innerHTML = guideMarkup + edgeMarkup + nodeMarkup;
+        // keep label coordinates in the same full-wrap coordinate system as the SVG
+        const labelsEl = document.getElementById('chordLabels');
+        labelsEl.style.width = width + 'px';
+        svg.querySelectorAll('.chord-edge').forEach(edge => {
+          edge.addEventListener('click', event => {
+            event.stopPropagation();
+            const source = edge.dataset.source;
+            const target = edge.dataset.target;
+            const key = source + '—' + target;
+            const reverse = target + '—' + source;
+            const evidence = pairEvidence[key] || pairEvidence[reverse] || {
+              theme: source + ' × ' + target,
+              cluster: 'CSV主题共现',
+              scene: '跨剧统计',
+              keywords: source + ' / ' + target,
+              roles: '真实分类 CSV 剧本集合',
+              quote: '主题权重由真实主题标签共现统计得到。',
+              summary: '该弦表示两类主题在同一批剧本中的联合权重累计强度。',
+              source: 'play_theme_tags.csv 主题共现分析',
+              confidence: 0.80
+            };
+            openEvidence({ ...evidence, strength: Number(edge.dataset.value) });
+          });
+        });
+        svg.querySelectorAll('.chord-node-group').forEach(group => {
+          group.addEventListener('click', event => {
+            event.stopPropagation();
+            const theme = group.dataset.theme;
+            openEvidence(themeEvidence(theme, '主题共现节点', evidenceByTheme[theme]?.strength));
+          });
+        });
+      }
+
+      function totalAt(mode, index) {
+        return themeOrder.reduce((sum, name) => sum + mode.meta[name].values[index], 0);
+      }
+
+      function streamTotals(valuesByTheme, labels) {
+        return labels.map((_, index) =>
+          themeOrder.reduce((sum, name) => sum + valuesByTheme[name][index], 0)
+        );
+      }
+
+      function streamCenter(valuesByTheme, labels) {
+        const totals = streamTotals(valuesByTheme, labels);
+        const maxTotal = Math.max(1, ...totals);
+        const positiveThemes = ['忠义家国', '亲情伦理', '爱情婚姻', '神异教化'];
+        const tensionThemes = ['权谋政治', '正义审判', '冲突复仇', '命运悲剧'];
+        return labels.map((_, index) => {
+          const total = totals[index] || 0;
+          if (!total) return 0;
+          const prev = totals[Math.max(0, index - 1)] || total;
+          const next = totals[Math.min(totals.length - 1, index + 1)] || total;
+          const positive = positiveThemes.reduce((sum, name) => sum + valuesByTheme[name][index], 0);
+          const tension = tensionThemes.reduce((sum, name) => sum + valuesByTheme[name][index], 0);
+          const themeBalance = ((positive - tension) / total) * maxTotal * 0.1;
+          const flowSlope = (next - prev) * 0.1;
+          return themeBalance + flowSlope;
+        });
+      }
+
+      function streamBase(valuesByTheme, labels) {
+        const totals = streamTotals(valuesByTheme, labels);
+        const center = streamCenter(valuesByTheme, labels);
+        return labels.map((_, index) => center[index] - totals[index] / 2);
+      }
+
+      function streamTop(valuesByTheme, index, labels) {
+        const labelSet = labels || valuesByTheme[themeOrder[0]].map((_, itemIndex) => itemIndex);
+        const totals = streamTotals(valuesByTheme, labelSet);
+        const center = streamCenter(valuesByTheme, labelSet);
+        return center[index] + totals[index] / 2;
+      }
+
+      function streamExtent(valuesByTheme, labels) {
+        const base = streamBase(valuesByTheme, labels);
+        const totals = streamTotals(valuesByTheme, labels);
+        return Math.max(1, ...labels.flatMap((_, index) => [
+          Math.abs(base[index]),
+          Math.abs(base[index] + totals[index])
+        ]));
+      }
+
+      function roundedAxisMax(value) {
+        return Math.ceil((value * 1.18) / 10) * 10;
+      }
+
+      function modeAxisMax(mode) {
+        const valuesByTheme = Object.fromEntries(themeOrder.map(name => [name, mode.meta[name].values]));
+        return roundedAxisMax(streamExtent(valuesByTheme, mode.labels));
+      }
+
+      function panelAxisMax(panel) {
+        if (Array.isArray(panel.values)) {
+          return Math.max(20, roundedAxisMax(Math.max(...panel.values, 1)));
+        }
+        const labels = panelLabels(panel);
+        return roundedAxisMax(streamExtent(panel.data, labels));
+      }
+
+      function richTooltip(content) {
+        return '<div style="font-family:SimSun,serif;color:' + color.textPrimary + ';line-height:1.65">' + content + '</div>';
+      }
+
+      function riverTooltip(params) {
+        const mode = riverModes[currentMode];
+        const rank = new Map(themeOrder.map((name, index) => [name, index]));
+        const rows = params
+          .filter(item => item.seriesName !== '__base__' && item.seriesName !== '__marker__')
+          .sort((a, b) => rank.get(a.seriesName) - rank.get(b.seriesName));
+        const axisName = params[0]?.axisValue || params[0]?.name || '';
+        const axisIndex = mode.labels.indexOf(axisName);
+        const countLine = mode.counts ? '剧本数量：' + (mode.counts[axisIndex] || 0) + ' 部<br>' : '';
+        const totalValue = mode.totals?.[axisIndex] || rows.reduce((sum, item) => {
+          const value = Array.isArray(item.value) ? item.value[1] : item.value;
+          return sum + Number(value || 0);
+        }, 0);
+        const metricLine = mode.metric === 'index' ? '主题规模指数：' + Number(totalValue || 0).toFixed(1) + '/100<br>' : '';
+        const unit = mode.metric === 'percent' || mode.metric === 'index' ? '%' : '';
+        return richTooltip('<strong>' + axisName + '</strong><br>' + countLine + metricLine + rows.map(item => {
+          const start = colorStart[item.seriesName] || color[item.seriesName];
+          const end = colorEnd[item.seriesName] || color[item.seriesName];
+          const value = Array.isArray(item.value) ? item.value[1] : item.value;
+          const displayValue = mode.metric === 'index' && totalValue
+            ? Number(value || 0) / totalValue * 100
+            : Number(value || 0);
+          const indexText = mode.metric === 'index' ? '（指数 ' + Number(value || 0).toFixed(1) + '）' : '';
+          const marker = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:linear-gradient(90deg,' + start + ',' + end + ')"></span>';
+          return marker + item.seriesName + '：' + displayValue.toFixed(1) + unit + indexText + '，核心关键词：' + mode.meta[item.seriesName].keywords;
+        }).join('<br>'));
+      }
+
+      function selectedMarkerText(record) {
+        const name = record.playName.length > 7 ? record.playName.slice(0, 7) + '…' : record.playName;
+        return '《' + name + '》\n' + record.period + '｜' + record.genre + '作品';
+      }
+
+      function selectedMarkerLabel(fontSize = 13, options = {}) {
+        return {
+          show: true,
+          formatter: params => params.data?.value || '',
+          position: options.position || 'top',
+          distance: options.distance ?? 9,
+          color: color.textPrimary,
+          fontFamily: 'SimSun',
+          fontSize,
+          fontWeight: 'bold',
+          lineHeight: fontSize + 2,
+          align: options.align || 'center',
+          offset: options.offset || [0, 0],
+          backgroundColor: 'rgba(247,238,219,0.84)',
+          borderColor: 'rgba(158,124,76,0.46)',
+          borderWidth: 1,
+          borderRadius: 5,
+          padding: [4, 7],
+          shadowBlur: 8,
+          shadowColor: 'rgba(18,15,10,0.14)'
+        };
+      }
+
+      function riverLayerBounds(valuesByTheme, labels) {
+        const current = streamBase(valuesByTheme, labels);
+        const bounds = {};
+        themeOrder.slice().reverse().forEach(name => {
+          const bottom = current.slice();
+          const top = current.map((value, index) => value + valuesByTheme[name][index]);
+          bounds[name] = { bottom, top };
+          top.forEach((value, index) => { current[index] = value; });
+        });
+        return bounds;
+      }
+
+      function smoothPixelPoints(points, samples = 10) {
+        if (points.length <= 2) return points;
+        const result = [];
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[Math.max(0, i - 1)];
+          const p1 = points[i];
+          const p2 = points[i + 1];
+          const p3 = points[Math.min(points.length - 1, i + 2)];
+          for (let step = 0; step < samples; step++) {
+            const t = step / samples;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+            const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+            result.push([x, y]);
+          }
+        }
+        result.push(points[points.length - 1]);
+        return result;
+      }
+
+      function makeRiverSeries(modeKey) {
+        const mode = riverModes[modeKey];
+        const valuesByTheme = Object.fromEntries(themeOrder.map(name => [name, mode.meta[name].values]));
+        const bounds = riverLayerBounds(valuesByTheme, mode.labels);
+        const activePeriodIndex = activePlay ? mode.labels.indexOf(activePlay.period) : -1;
+        const activeTheme = activePlay ? topThemesForRecord(activePlay, 1)[0]?.[0] : null;
+        const themeSeries = themeOrder.slice().reverse().map(name => {
+          return {
+            name,
+            type: 'custom',
+            coordinateSystem: 'cartesian2d',
+            clip: true,
+            data: mode.labels.map((label, index) => ({ name: label, value: [label, mode.meta[name].values[index]] })),
+            renderItem: function(params, api) {
+              if (params.dataIndex !== 0) return { type: 'group', children: [] };
+              const topPoints = mode.labels.map((label, index) => api.coord([label, bounds[name].top[index]]));
+              const bottomPoints = mode.labels.map((label, index) => api.coord([label, bounds[name].bottom[index]])).reverse();
+              const points = smoothPixelPoints(topPoints, 12).concat(smoothPixelPoints(bottomPoints, 12));
+              return {
+                type: 'polygon',
+                shape: { points },
+                style: {
+                  fill: {
+                    type: 'linear',
+                    x: 0,
+                    y: 0,
+                    x2: 0,
+                    y2: 1,
+                    colorStops: [
+                      { offset: 0, color: colorStart[name] || color[name] },
+                      { offset: 1, color: colorEnd[name] || color[name] }
+                    ]
+                  },
+                  stroke: color.gold,
+                  lineWidth: 0.45,
+                  opacity: 0.92,
+                  shadowBlur: 1.5,
+                  shadowColor: 'rgba(197,155,69,0.18)'
+                },
+                emphasis: {
+                  style: {
+                    opacity: 0.98,
+                    lineWidth: 0.8
+                  }
+                }
+              };
+            },
+            emphasis: { focus: 'series' }
+          };
+        });
+        const markerData = mode.labels.map(label => ({ name: label, value: [label, 0] }));
+        const markerSeries = {
+          name: '__marker__',
+          type: 'line',
+          data: markerData,
+          symbol: 'none',
+          silent: true,
+          tooltip: { show: false },
+          lineStyle: { opacity: 0 },
+          itemStyle: { opacity: 0 },
+          markLine: {
+            silent: true,
+            symbol: 'none',
+            label: { show: false },
+            lineStyle: activePlay
+              ? { color: color.cinnabar, width: 2.4, type: 'solid', opacity: 0.88 }
+              : { color: color.border, width: 1, type: 'dashed', opacity: 0.62 },
+            data: activePlay && activePeriodIndex >= 0
+              ? [{ xAxis: mode.labels[activePeriodIndex] }]
+              : mode.labels.map(label => ({ xAxis: label }))
+          }
+        };
+        if (activePlay && activePeriodIndex >= 0 && activeTheme) {
+          markerSeries.markPoint = {
+            symbol: 'circle',
+            symbolSize: 0,
+            label: selectedMarkerLabel(13),
+            itemStyle: { color: 'transparent', borderColor: 'transparent', borderWidth: 0 },
+            data: [{
+              coord: [mode.labels[activePeriodIndex], streamTop(valuesByTheme, activePeriodIndex, mode.labels)],
+              value: selectedMarkerText(activePlay)
+            }]
+          };
+        }
+        return [...themeSeries, markerSeries];
+      }
+
+      function makeRiverGraphic(modeKey) {
+        return riverModes[modeKey].phaseLabels.map(([left, text]) => ({
+          type: 'text',
+          left,
+          top: 8,
+          silent: true,
+          style: { text, fill: color.textSecondary, font: 'bold 15px SimSun' }
+        }));
+      }
+
+      function riverOption(modeKey) {
+        const mode = riverModes[modeKey];
+        const yMax = modeAxisMax(mode);
+        return {
+          backgroundColor: 'transparent',
+          animationDuration: 720,
+          tooltip: {
+            trigger: 'axis',
+            confine: true,
+            backgroundColor: color.paperLight,
+            borderColor: color.border,
+            borderWidth: 1,
+            padding: [8, 10],
+            textStyle: { color: color.textPrimary, fontFamily: 'SimSun' },
+            axisPointer: { type: 'line', lineStyle: { color: color.border, type: 'dashed', opacity: 0.72 } },
+            formatter: riverTooltip,
+            position: function(pos) { return [pos[0] + 12, pos[1] + 12]; }
+          },
+          grid: { left: 66, right: 154, top: 34, bottom: 38, containLabel: true },
+          xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: mode.labels,
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: color.border, width: 1.2 } },
+            axisLabel: {
+              color: color.textSecondary,
+              fontFamily: 'SimSun',
+              fontSize: 16,
+              fontWeight: 'bold',
+              margin: 12
+            }
+          },
+          yAxis: {
+            type: 'value',
+            min: -yMax,
+            max: yMax,
+            interval: yMax,
+            splitLine: { show: false },
+            axisTick: { show: false },
+            axisLine: { show: false },
+            axisLabel: {
+              color: color.textSecondary,
+              fontFamily: 'SimSun',
+              fontSize: 16,
+              fontWeight: 'bold',
+              formatter: value => {
+                const topLabel = mode.metric === 'percent' ? '100%' : '高';
+                const bottomLabel = mode.metric === 'percent' ? '0%' : '低';
+                return value === yMax ? topLabel : value === -yMax ? bottomLabel : '';
+              }
+            }
+          },
+          graphic: [
+            ...makeRiverGraphic(modeKey),
+            {
+              type: 'text',
+              left: 12,
+              top: '41%',
+              rotation: Math.PI / 2,
+              silent: true,
+              style: {
+                text: mode.metric === 'percent' ? '主题占比（%）' : mode.metric === 'index' ? '主题规模指数' : '主题强度',
+                fill: color.textSecondary,
+                font: 'bold 14px SimSun'
+              }
+            },
+            {
+              type: 'line',
+              left: 42,
+              top: '24%',
+              shape: { x1: 0, y1: 0, x2: 0, y2: 170 },
+              silent: true,
+              style: { stroke: color.border, lineWidth: 1, opacity: 0.55 }
+            }
+          ],
+          series: makeRiverSeries(modeKey)
+        };
+      }
+
+      function hexToRgb(hex) {
+        const value = hex.replace('#', '');
+        return { r: parseInt(value.slice(0, 2), 16), g: parseInt(value.slice(2, 4), 16), b: parseInt(value.slice(4, 6), 16) };
+      }
+
+      function mixHex(a, b) {
+        const first = hexToRgb(a);
+        const second = hexToRgb(b);
+        return '#' + [first.r, first.g, first.b].map((value, index) => {
+          const next = [second.r, second.g, second.b][index];
+          return Math.round((value * 0.48) + (next * 0.52)).toString(16).padStart(2, '0');
+        }).join('');
+      }
+
+      function chordOption() {
+        const layout = chordLayout();
+        const nodes = themeOrder.map(name => ({
+          id: name,
+          name,
+          x: layout.nodes[name].x,
+          y: layout.nodes[name].y,
+          symbolSize: Math.max(18, Math.min(36, Math.round(Math.min(layout.width, layout.height) * 0.08))),
+          itemStyle: { color: color[name], borderColor: color.goldSoft, borderWidth: 1 },
+          label: { show: false }
+        }));
+        // compute min/max for mapping to stroke widths
+        const edges = currentCooccurrence();
+        const vals = edges.map(d => d[2]);
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const mapW = v => {
+          if (maxV === minV) return 2.8;
+          const t = (v - minV) / (maxV - minV);
+          return 2 + t * 18; // 2..20
+        };
+        const mapO = v => {
+          if (maxV === minV) return 0.6;
+          const t = (v - minV) / (maxV - minV);
+          return 0.28 + t * 0.7;
+        };
+        const links = edges.map(([source, target, value]) => ({
+          source,
+          target,
+          value,
+          lineStyle: {
+            width: mapW(value),
+            color: mixHex(color[source], color[target]),
+            opacity: mapO(value),
+            curveness: 0.24
+          }
+        }));
+        return {
+          backgroundColor: 'transparent',
+          tooltip: {
+            trigger: 'item',
+            confine: true,
+            backgroundColor: color.paperLight,
+            borderColor: color.border,
+            borderWidth: 1,
+            padding: [8, 10],
+            textStyle: { color: color.textPrimary, fontFamily: 'SimSun' },
+            formatter: params => {
+              if (params.dataType === 'edge') {
+                return richTooltip(params.data.source + ' — ' + params.data.target + '<br>共现强度：' + params.data.value.toFixed(2));
+              }
+              return richTooltip(params.name);
+            }
+          },
+          series: [
+            {
+              type: 'graph',
+              layout: 'none',
+              roam: false,
+              focusNodeAdjacency: true,
+              label: {
+                show: false,
+                fontFamily: 'SimSun',
+                fontSize: 15,
+                fontWeight: 'bold',
+                color: color.textPrimary
+              },
+              emphasis: {
+                label: { color: color.textPrimary },
+                lineStyle: { opacity: 0.96 }
+              },
+              data: nodes,
+              links
+            }
+          ]
+        };
+      }
+
+      function miniTooltip(params, panel) {
+        if (Array.isArray(panel.values)) {
+          const point = params[0] || {};
+          const record = panel.records?.[point.dataIndex];
+          const marker = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:' + panel.color + '"></span>';
+          const rows = [
+            marker + panel.seriesName + '：' + Number(point.value || 0).toFixed(1) + '%',
+            '分类：' + panel.name,
+            record?.themeTags?.length ? '主题标签：' + record.themeTags.join('、') : '',
+            record && Number.isFinite(record.scatterX) ? '散点坐标：(' + record.scatterX.toFixed(2) + ', ' + record.scatterY.toFixed(2) + ')' : '',
+            record?.originalFilename ? '文件：' + record.originalFilename : ''
+          ].filter(Boolean);
+          return richTooltip('<strong>' + panel.name + '：' + point.axisValue + '</strong><br>' + rows.join('<br>'));
+        }
+        const rank = new Map(themeOrder.map((name, index) => [name, index]));
+        const rows = params
+          .filter(item => item.seriesName !== '__base__' && item.seriesName !== '__mini_marker__')
+          .sort((a, b) => rank.get(a.seriesName) - rank.get(b.seriesName));
+        const point = rows[0] || params[0] || {};
+        const record = panel.records?.[point.dataIndex];
+        const sourceRows = record ? [
+          panel.binCounts ? '本组剧本：' + (panel.binCounts[point.dataIndex] || 0) + ' 部' : '',
+          record.themeTags?.length ? '主题标签：' + record.themeTags.join('、') : '主题：' + record.cluster,
+          record.period ? '年代：' + record.period : '',
+          Number.isFinite(record.confidence) ? '置信度：' + (record.confidence * 100).toFixed(1) + '%' : '',
+          Number.isFinite(record.scatterX) ? '散点：(' + record.scatterX.toFixed(2) + ', ' + record.scatterY.toFixed(2) + ')' : ''
+        ].filter(Boolean) : [];
+        const axisName = params[0]?.axisValue || params[0]?.name || panel.labels?.[point.dataIndex] || '';
+        return richTooltip('<strong>' + panel.name + '：' + axisName + '</strong><br>' + sourceRows.concat(rows.map(item => {
+          const marker = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:' + color[item.seriesName] + '"></span>';
+          const value = Array.isArray(item.value) ? item.value[1] : item.value;
+          return marker + item.seriesName + '：' + Number(value || 0).toFixed(1);
+        })).join('<br>'));
+      }
+
+      function miniOption(panel) {
+        const yMax = panelAxisMax(panel);
+        const labels = panelLabels(panel);
+        const csvPanel = Array.isArray(panel.values);
+        const focusInfo = miniFocusInfo(panel, labels);
+        const focusLabel = focusInfo ? focusInfo.x : null;
+        const makeMiniRiverSeries = () => {
+          const bounds = riverLayerBounds(panel.data, labels);
+          const layers = themeOrder.slice().reverse().map(name => ({
+            name,
+            type: 'custom',
+            coordinateSystem: 'cartesian2d',
+            clip: true,
+            z: 2,
+            data: labels.map((label, index) => ({ name: label, value: [label, panel.data[name][index]] })),
+            renderItem: function(params, api) {
+              if (params.dataIndex !== 0) return { type: 'group', children: [] };
+              const topPoints = labels.map((label, index) => api.coord([label, bounds[name].top[index]]));
+              const bottomPoints = labels.map((label, index) => api.coord([label, bounds[name].bottom[index]])).reverse();
+              const points = smoothPixelPoints(topPoints, 10).concat(smoothPixelPoints(bottomPoints, 10));
+              return {
+                type: 'polygon',
+                shape: { points },
+                style: {
+                  fill: {
+                    type: 'linear',
+                    x: 0,
+                    y: 0,
+                    x2: 0,
+                    y2: 1,
+                    colorStops: [
+                      { offset: 0, color: colorStart[name] || color[name] },
+                      { offset: 1, color: colorEnd[name] || color[name] }
+                    ]
+                  },
+                  stroke: color.gold,
+                  lineWidth: 0.38,
+                  opacity: 0.9
+                },
+                emphasis: {
+                  style: {
+                    opacity: 0.98,
+                    lineWidth: 0.72
+                  }
+                }
+              };
+            },
+            emphasis: { focus: 'series' }
+          }));
+          const markerSeries = {
+            name: '__mini_marker__',
+            type: 'line',
+            data: labels.map(label => ({ name: label, value: [label, 0] })),
+            symbol: 'none',
+            silent: true,
+            tooltip: { show: false },
+            lineStyle: { opacity: 0 },
+            itemStyle: { opacity: 0 }
+          };
+          if (focusLabel !== null && focusLabel !== undefined) {
+            markerSeries.markLine = {
+              silent: true,
+              symbol: 'none',
+              label: { show: false },
+              lineStyle: { color: color.cinnabar, width: 2.4, type: 'solid', opacity: 0.88 },
+              data: [{ xAxis: focusLabel }]
+            };
+          }
+          return [...layers, markerSeries];
+        };
+        return {
+          backgroundColor: 'transparent',
+          animationDuration: 600,
+          tooltip: {
+            trigger: 'axis',
+            confine: true,
+            backgroundColor: color.paperLight,
+            borderColor: color.border,
+            borderWidth: 1,
+            padding: [8, 10],
+            textStyle: { color: color.textPrimary, fontFamily: 'SimSun' },
+            formatter: params => miniTooltip(params, panel),
+            position: function(pos) {
+              // pos is [x, y] relative to chart container — offset a little from cursor
+              return [pos[0] + 12, pos[1] + 12];
+            }
+          },
+          grid: { left: 0, right: 0, top: 10, bottom: 3 },
+          xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: labels,
+            axisTick: { show: false },
+            axisLine: { show: false },
+            axisLabel: {
+              color: color.textSecondary,
+              fontFamily: 'SimSun',
+              fontSize: 10,
+              margin: 6,
+              show: false,
+              interval: 0,
+              rotate: 44,
+              hideOverlap: true,
+              formatter: shortPlayLabel
+            }
+          },
+          yAxis: { type: 'value', show: false, min: -yMax, max: yMax },
+          series: csvPanel ? [
+            {
+              name: panel.seriesName,
+              type: 'line',
+              smooth: 0.35,
+              symbol: 'circle',
+              symbolSize: 4,
+              data: panel.values,
+              itemStyle: { color: panel.color },
+              areaStyle: { color: panel.color, opacity: 0.78 },
+              lineStyle: { width: 1.3, color: panel.color, opacity: 0.88 },
+              emphasis: { focus: 'series' }
+            }
+          ] : makeMiniRiverSeries()
+        };
+      }
+
+      function openEvidence(record) {
+        document.getElementById('evTheme').textContent = record.theme;
+        document.getElementById('evCluster').textContent = record.cluster;
+        document.getElementById('evScene').textContent = record.scene;
+        document.getElementById('evStrength').textContent = record.strength.toFixed(2);
+        document.getElementById('evBar').style.width = Math.max(12, record.strength * 100) + '%';
+        document.getElementById('evKeywords').textContent = record.keywords;
+        document.getElementById('evRoles').textContent = record.roles;
+        document.getElementById('evQuote').textContent = record.quote;
+        document.getElementById('evSummary').textContent = record.summary;
+        document.getElementById('evSource').textContent = record.source;
+        document.getElementById('evConfidence').textContent = record.confidence.toFixed(2);
+        document.getElementById('evidencePanel').classList.add('is-open');
+      }
+
+      function openCsvEvidence(record, panel, themeName, strength) {
+        if (!record) return;
+        const tagText = record.themeTags?.length ? record.themeTags.join('、') : record.cluster;
+        const detailRows = [
+          record.period ? '年代=' + record.period : '',
+          tagText ? '主题标签=' + tagText : '',
+          Number.isFinite(record.scatterX) ? 'scatter_x=' + record.scatterX.toFixed(2) + '，scatter_y=' + record.scatterY.toFixed(2) : ''
+        ].filter(Boolean);
+        openEvidence({
+          theme: themeName || record.playName,
+          cluster: panel.name,
+          scene: record.originalFilename || 'classification csv',
+          strength: Math.min(0.99, Math.max(0.01, strength || record.confidence)),
+          keywords: record.playName + (tagText ? ' / ' + tagText : ''),
+          roles: detailRows.join('，') || '分类 CSV 剧本记录',
+          quote: record.playName,
+          summary: record.sourceSummary || ('该剧本来自真实分类 CSV，被标注为' + panel.name + '，主题结构由 play_theme_tags.csv 的主题标签统计得到。'),
+          source: record.themeTags ? 'play_theme_tags.csv / story_periods.csv' : 'play_data.csv',
+          confidence: Math.min(0.99, Math.max(0.01, record.confidence))
+        });
+      }
+
+      function themeEvidence(theme, scene, strength) {
+        const mappedTheme = remapThemeName(theme);
+        if (themeOrder.includes(mappedTheme)) {
+          return {
+            theme: mappedTheme,
+            cluster: 'CSV主题统计',
+            scene: scene || '跨剧统计',
+            strength: Math.min(0.99, strength || 0.8),
+            keywords: themeKeywords[mappedTheme],
+            roles: '真实分类 CSV 剧本集合',
+            quote: '主题结构由 play_theme_tags.csv 的主题标签统计得到。',
+            summary: mappedTheme + '节点汇总了真实主题标签在各体裁、年代中的出现占比。',
+            source: 'play_theme_tags.csv / story_periods.csv',
+            confidence: 0.86
+          };
+        }
+        const base = evidenceByTheme[mappedTheme] || evidenceByTheme[themeOrder[0]];
+        return { ...base, theme: mappedTheme, scene: scene || base.scene, strength: Math.min(0.99, strength || base.strength) };
+      }
+
+      function strongestThemeAt(metaSource, index) {
+        return themeOrder.reduce((best, name) => {
+          const value = metaSource[name].values ? metaSource[name].values[index] : metaSource[name][index];
+          return value > best.value ? { name, value } : best;
+        }, { name: themeOrder[0], value: -Infinity });
+      }
+
+      function nearestCategoryIndex(chart, xPixel, labels) {
+        let best = { index: 0, distance: Infinity };
+        labels.forEach((_, index) => {
+          const point = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [index, 0]);
+          const distance = Math.abs(point[0] - xPixel);
+          if (distance < best.distance) best = { index, distance };
+        });
+        return best.index;
+      }
+
+      updateChartTitles(null);
+      renderLegends();
+      renderChordSvg();
+      renderChordLabels();
+      riverChart.setOption(riverOption(currentMode));
+      updateMiniPanels(dataStore.multi);
+
+      document.querySelectorAll('.river-mode').forEach(button => {
+        button.addEventListener('click', () => {
+          currentMode = button.dataset.mode;
+          updateChartTitles(activePlay);
+          document.querySelectorAll('.river-mode').forEach(item => {
+            item.classList.toggle('btn-active', item === button);
+            item.classList.toggle('btn-inactive', item !== button);
+          });
+          riverChart.setOption(riverOption(currentMode), true);
+        });
+      });
+
+      riverChart.on('click', params => {
+        if (!params.seriesName || params.seriesName === '__base__' || params.seriesName === '__marker__') return;
+        const mode = riverModes[currentMode];
+        const value = Array.isArray(params.value) ? Number(params.value[1] || 0) : Number(params.value || 0);
+        const divisor = mode.metric === 'percent'
+          ? 100
+          : mode.metric === 'index'
+            ? (mode.totals?.[params.dataIndex] || 100)
+            : 26;
+        openEvidence(themeEvidence(params.seriesName, params.name, Math.min(0.99, value / divisor)));
+      });
+
+      riverChart.getZr().on('click', event => {
+        const mode = riverModes[currentMode];
+        if (!riverChart.containPixel({ gridIndex: 0 }, [event.offsetX, event.offsetY])) return;
+        const index = nearestCategoryIndex(riverChart, event.offsetX, mode.labels);
+        const strongest = strongestThemeAt(mode.meta, index);
+        const divisor = mode.metric === 'percent'
+          ? 100
+          : mode.metric === 'index'
+            ? (mode.totals?.[index] || 100)
+            : 26;
+        openEvidence(themeEvidence(strongest.name, mode.labels[index], Math.min(0.99, strongest.value / divisor)));
+      });
+
+      miniCharts.forEach(item => {
+        item.chart.on('click', params => {
+          const meta = item.meta;
+          if (!params.seriesName || params.seriesName === '__base__') return;
+          if (Array.isArray(meta.values)) {
+            openCsvEvidence(meta.records?.[params.dataIndex], meta);
+            return;
+          }
+          const value = Array.isArray(params.value) ? Number(params.value[1] || 0) : Number(params.value || 0);
+          openCsvEvidence(meta.records?.[params.dataIndex], meta, params.seriesName, Math.min(0.99, value / 100));
+        });
+        item.chart.getZr().on('click', event => {
+          const meta = item.meta;
+          if (!item.chart.containPixel({ gridIndex: 0 }, [event.offsetX, event.offsetY])) return;
+          const labels = panelLabels(meta);
+          const index = nearestCategoryIndex(item.chart, event.offsetX, labels);
+          if (Array.isArray(meta.values)) {
+            openCsvEvidence(meta.records?.[index], meta);
+            return;
+          }
+          const strongest = themeOrder.reduce((best, name) => {
+            const value = meta.data[name][index];
+            return value > best.value ? { name, value } : best;
+          }, { name: themeOrder[0], value: -Infinity });
+          openCsvEvidence(meta.records?.[index], meta, strongest.name, Math.min(0.99, strongest.value / 100));
+        });
+      });
+
+      window.addEventListener('message', event => {
+        if (event.origin !== window.location.origin) return;
+        const message = event.data;
+        if (!message || message.type !== 'task3:selected-play') return;
+        applySelectedPlayId(message.playId || '');
+      });
+
+      const initialPlayId = new URLSearchParams(window.location.search).get('playId');
+      if (initialPlayId) applySelectedPlayId(initialPlayId);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'task3:ready' }, window.location.origin);
+      }
+
+      document.getElementById('evidenceClose').addEventListener('click', () => {
+        document.getElementById('evidencePanel').classList.remove('is-open');
+      });
+
+      // Make evidence panel draggable by its title (mouse and touch)
+      function makeDraggable(el, handle) {
+        if (!el || !handle) return;
+        handle.style.cursor = 'move';
+        handle.addEventListener('mousedown', startDrag);
+        handle.addEventListener('touchstart', startDrag, { passive: false });
+
+        function startDrag(e) {
+          e.preventDefault();
+          const isTouch = e.type === 'touchstart';
+          const startX = isTouch ? e.touches[0].clientX : e.clientX;
+          const startY = isTouch ? e.touches[0].clientY : e.clientY;
+          const rect = el.getBoundingClientRect();
+
+          // switch to left/top positioning so we can move freely
+          el.style.left = rect.left + 'px';
+          el.style.top = rect.top + 'px';
+          el.style.right = 'auto';
+
+          const offsetX = startX - rect.left;
+          const offsetY = startY - rect.top;
+
+          function onMove(ev) {
+            const cX = ev.type && ev.type.startsWith('touch') ? ev.touches[0].clientX : ev.clientX;
+            const cY = ev.type && ev.type.startsWith('touch') ? ev.touches[0].clientY : ev.clientY;
+            let newLeft = cX - offsetX;
+            let newTop = cY - offsetY;
+            const maxLeft = window.innerWidth - el.offsetWidth;
+            const maxTop = window.innerHeight - el.offsetHeight;
+            newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+            newTop = Math.max(0, Math.min(newTop, maxTop));
+            el.style.left = newLeft + 'px';
+            el.style.top = newTop + 'px';
+          }
+
+          function endDrag() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchmove', onMove);
+            document.removeEventListener('touchend', endDrag);
+          }
+
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', endDrag);
+          document.addEventListener('touchmove', onMove, { passive: false });
+          document.addEventListener('touchend', endDrag);
+        }
+      }
+
+      // bind draggable to evidence panel
+      makeDraggable(document.getElementById('evidencePanel'), document.querySelector('#evidencePanel .evidence-title'));
+
+      window.addEventListener('resize', () => {
+        riverChart.resize();
+        renderChordSvg();
+        renderChordLabels();
+        miniCharts.forEach(({ meta, chart }) => {
+          chart.resize();
+          const chartNode = document.getElementById(meta.id);
+          updateMiniOverlayLabel(chartNode?.closest('.mini-panel'), chartNode, miniFocusInfo(meta, panelLabels(meta)));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
+

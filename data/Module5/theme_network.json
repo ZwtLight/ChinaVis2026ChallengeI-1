@@ -1,0 +1,43 @@
+{
+  "nodes": [
+    { "id": "忠义", "group": "道德" },
+    { "id": "复仇", "group": "情感" },
+    { "id": "权谋", "group": "政治" },
+    { "id": "爱情", "group": "情感" },
+    { "id": "忠诚", "group": "道德" },
+    { "id": "背叛", "group": "道德" },
+    { "id": "智慧", "group": "才能" },
+    { "id": "勇武", "group": "才能" },
+    { "id": "友情", "group": "情感" },
+    { "id": "亲情", "group": "情感" },
+    { "id": "野心", "group": "政治" },
+    { "id": "和解", "group": "情感" },
+    { "id": "义气", "group": "道德" },
+    { "id": "奸诈", "group": "道德" },
+    { "id": "豪迈", "group": "性格" }
+  ],
+  "edges": [
+    { "source": "忠义", "target": "忠诚", "weight": 15 },
+    { "source": "忠义", "target": "友情", "weight": 10 },
+    { "source": "忠义", "target": "义气", "weight": 12 },
+    { "source": "复仇", "target": "忠义", "weight": 8 },
+    { "source": "复仇", "target": "背叛", "weight": 11 },
+    { "source": "复仇", "target": "情感", "weight": 6 },
+    { "source": "权谋", "target": "野心", "weight": 14 },
+    { "source": "权谋", "target": "智慧", "weight": 9 },
+    { "source": "权谋", "target": "奸诈", "weight": 10 },
+    { "source": "爱情", "target": "亲情", "weight": 8 },
+    { "source": "爱情", "target": "友情", "weight": 7 },
+    { "source": "忠诚", "target": "义气", "weight": 11 },
+    { "source": "背叛", "target": "奸诈", "weight": 12 },
+    { "source": "背叛", "target": "野心", "weight": 8 },
+    { "source": "智慧", "target": "权谋", "weight": 10 },
+    { "source": "智慧", "target": "勇武", "weight": 5 },
+    { "source": "勇武", "target": "豪迈", "weight": 9 },
+    { "source": "友情", "target": "义气", "weight": 13 },
+    { "source": "友情", "target": "亲情", "weight": 6 },
+    { "source": "野心", "target": "权谋", "weight": 11 },
+    { "source": "和解", "target": "友情", "weight": 5 },
+    { "source": "和解", "target": "忠义", "weight": 7 }
+  ]
+}
