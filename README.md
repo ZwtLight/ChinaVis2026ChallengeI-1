@@ -48,16 +48,16 @@ flowchart TD
 
 ## 本地运行
 
-建议使用 Python 3.11、Node.js 22 LTS 和 npm。首次运行前请确认拥有仓库访问权限，并保留完整的 `data/` 和 `frontend/public/` 目录。
+建议使用 Python 3.11、Node.js 22 LTS 和 npm。首次运行前请确认保留完整的 `data/` 和 `frontend/public/` 目录。
 
 ### 1. 获取代码
 
 ```bash
-git clone --branch LightSubmit https://github.com/ZwtLight/ChinaVis2026.git
-cd ChinaVis2026
+git clone https://github.com/ZwtLight/ChinaVis2026ChallengeI-1.git
+cd ChinaVis2026ChallengeI-1
 ```
 
-已有本地仓库时，可在仓库根目录执行 `git fetch origin` 和 `git switch LightSubmit`。以下命令均在仓库根目录执行。
+已有该公开仓库的本地副本时，可在仓库根目录执行 `git switch main` 和 `git pull --ff-only origin main`。以下命令均在仓库根目录执行。
 
 ### 2. 首次安装依赖
 
